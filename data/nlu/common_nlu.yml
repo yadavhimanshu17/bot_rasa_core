@@ -1,0 +1,77 @@
+version: "3.1"
+nlu:
+- intent: request_demo_form
+  examples: |
+    - I want to book a demo
+    - Can I schedule a demo?
+    - Please arrange a demo for me
+    - Need a demo for your services
+    - book demo form
+    - schedule demo form
+    - demo form chahiye
+
+- intent: greet
+  examples: |
+    - hey
+    - hello
+    - hi there
+    - good morning
+    - good evening
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you later
+    - talk to you soon
+
+- intent: request_support
+  examples: |
+    - I need support
+    - I want to raise a ticket
+    - I have an issue
+    - There is a problem with the integration
+
+- intent: inform
+  examples: |
+    - I need help with my order
+    - Can you connect me with support?
+    - My internet is not working
+    - Payment not going through
+    - Yes
+    - No
+    - Okay
+
+    
+- intent: ask_pricing
+  examples: |
+    - Show me pricing
+    - What's the pricing for our account?
+    - Tell me the plans and prices
+    - Pricing details
+    - What plans do we have?
+    - How much does Pro cost?
+
+- intent: escalate_to_live_agent
+  examples: |
+    - I want to talk to a human
+    - Can you connect me to an agent?
+    - I need live support
+    - Please escalate this
+    - Talk to real person
+    - Connect me with customer service
+    - escalate to agent
+    - I need human help
+    - connect to live person
+    - I want to chat with a representative
+    - handover to agent
+    - talk to customer care
+
+- intent: end_agent_session
+  examples: |
+    - End chat with agent
+    - I’m done with the live agent
+    - Go back to bot
+    - End session
+    - Stop talking to human
+    - return to bot

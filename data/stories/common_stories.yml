@@ -1,0 +1,41 @@
+version: "3.1"
+stories:
+- story: demo flow
+  steps:
+  - intent: request_demo_form
+  - action: demo_form
+  - active_loop: demo_form
+  - action: demo_form
+  - active_loop: null
+  - action: action_submit_demo_form
+
+
+- story: support flow
+  steps:
+  - intent: request_support
+  - action: support_form
+  - active_loop: support_form
+  - action: support_form
+  - active_loop: null
+  - action: action_submit_support_form
+
+
+- story: user asks for pricing
+  steps:
+    - intent: ask_pricing
+    - action: pricing_form
+    - active_loop: pricing_form
+    - action: pricing_form
+    - active_loop: null
+    - action: action_fetch_pricing
+
+
+- story: User escalates to agent
+  steps:
+    - intent: escalate_to_live_agent
+    - action: action_escalate_to_agent
+
+- story: User ends agent session
+  steps:
+    - intent: end_agent_session
+    - action: action_end_agent_session
