@@ -1,17 +1,22 @@
 version: "3.1"
 
 rules:
-- rule: Always check live agent session first
-  steps:
-    - action: action_check_live_agent
 
-# - rule: Forward user messages to live agent when active
-#   condition:
-#     - slot_was_set:
-#         - live_agent_active: true
-#   steps:
-#     - intent: inform
-#     - action: action_forward_to_agent
+- rule: Respond to greetings
+  condition:
+    - slot_was_set:
+        - live_agent_active: false
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+- rule: Respond to goodbye
+  condition:
+    - slot_was_set:
+        - live_agent_active: false
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
 
 - rule: Activate demo form
   condition:
@@ -29,22 +34,6 @@ rules:
     - action: demo_form
     - active_loop: null
     - action: action_submit_demo_form
-
-- rule: Respond to greetings only if no live agent
-  condition:
-    - slot_was_set:
-        - live_agent_active: false
-  steps:
-    - intent: greet
-    - action: utter_greet
-
-- rule: Respond to goodbye only if no live agent
-  condition:
-    - slot_was_set:
-        - live_agent_active: false
-  steps:
-    - intent: goodbye
-    - action: utter_goodbye
 
 - rule: Start support form
   condition:

@@ -7,17 +7,13 @@ import httpx, os, asyncio
 CENTRAL_BASE = os.getenv("CENTRAL_GATEWAY_URL", "http://localhost:8000")
 
 
-# 🔹 Custom OutputChannel to log messages and optionally push to frontend via WebSocket
 class LiveAgentOutputChannel(OutputChannel):
     @classmethod
     def name(cls) -> Text:
         return "live_agent_output"
 
     async def send_text_message(self, recipient_id: Text, message: Text, **kwargs: Any) -> None:
-        # Debug log
         print(f"[RASA BOT -> {recipient_id}]: {message}")
-        # TODO: Push this message to React frontend via WebSocket if needed
-        # Example: websocket_push(recipient_id, message)
         return
 
 
@@ -37,16 +33,13 @@ class LiveAgentRESTInput(InputChannel):
 
             print(f"[LiveAgentREST] Incoming from {sender_id}: {text} | metadata={metadata}")
 
-            # Default client_id
             client_id = metadata.get("client_id", "CFSD001")
 
-            # Try to check active live agent session
             session_id = None
             try:
                 async with httpx.AsyncClient() as client:
                     r = await client.get(
-                        f"{CENTRAL_BASE}/live_agent_sessions/by_user",
-                        params={"client_id": client_id, "user_id": sender_id},
+                    f"{CENTRAL_BASE}/live_agent_sessions/by_user/{client_id}/{sender_id}",
                         timeout=5,
                     )
                     if r.status_code == 200:
@@ -55,7 +48,6 @@ class LiveAgentRESTInput(InputChannel):
                 print(f"[LiveAgentREST] Session lookup error: {e}")
 
             if session_id:
-                # Forward message to agent
                 try:
                     async with httpx.AsyncClient() as client:
                         forward_resp = await client.post(
@@ -71,7 +63,6 @@ class LiveAgentRESTInput(InputChannel):
                 except Exception as e:
                     print(f"[LiveAgentREST] Forward error: {e}")
 
-            # If no session or forward failed → send to Rasa bot
             print(f"[LiveAgentREST] Sending to Rasa bot: {sender_id} -> {text}")
             user_msg = UserMessage(
                 text=text,

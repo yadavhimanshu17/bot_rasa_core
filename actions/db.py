@@ -1,4 +1,3 @@
-# actions/db.py
 import json
 import re
 import psycopg2
@@ -26,7 +25,6 @@ def put_conn(conn):
         pass
 
 # ------------------ default JSON specs ------------------
-
 DEFAULT_SPEC = {
     "demo_requests": {
         "table": "demo_requests",
@@ -77,7 +75,6 @@ DEFAULT_SPEC = {
 }
 
 # ------------------ helpers ------------------
-
 def _safe_ident(s: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_]", "_", s)
 
@@ -85,9 +82,7 @@ def _client_schema_name(client_id: str) -> str:
     return f"client_{_safe_ident(client_id.lower())}"
 
 def ensure_registry_and_schema(client_id: str, schema_key: str):
-    """
-    Ensure registry row and physical schema/table exist for client & schema_key.
-    """
+    
     if schema_key not in DEFAULT_SPEC:
         raise ValueError("Unknown schema_key: " + schema_key)
 
@@ -121,7 +116,7 @@ def ensure_registry_and_schema(client_id: str, schema_key: str):
                     schema_structure = row["schema_structure"]
                     generic_id = row["generic_id"]
 
-        # create physical schema/table if not exists
+      
         _ensure_physical_objects(schema_name, schema_structure)
         return {"schema_name": schema_name, "schema_structure": schema_structure, "generic_id": generic_id}
     finally:
@@ -171,11 +166,7 @@ def _ensure_physical_objects(schema_name: str, schema_structure: dict):
         put_conn(conn)
 
 # ------------------ write bot_report ------------------
-
 def write_bot_report(client_id: str, generic_id: str, report_payload: dict):
-    """
-    Insert an event into central bot_report table using generic_id.
-    """
     conn = get_conn()
     try:
         with conn:
@@ -188,12 +179,7 @@ def write_bot_report(client_id: str, generic_id: str, report_payload: dict):
         put_conn(conn)
 
 # ------------------ save functions ------------------
-
 def save_submission(submission: dict, client_id: str, schema_key: str):
-    """
-    Generic save for demo_requests, customer_support, pricing.
-    Saves into client-specific table + central bot_report (generic_id)
-    """
     registry = ensure_registry_and_schema(client_id, schema_key)
     schema_name = registry["schema_name"]
     table_name = registry["schema_structure"].get("table")

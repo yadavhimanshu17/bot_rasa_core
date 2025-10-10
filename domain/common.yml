@@ -9,9 +9,9 @@ intents:
   - ask_pricing
   - escalate_to_live_agent
   - end_agent_session
-
+  
 entities:
-  - client_id
+  # - client_id
   - service_type
   - client_name
   - client_email
@@ -28,17 +28,8 @@ slots:
   client_id:
     type: text
     mappings:
-      - type: from_entity
-        entity: client_id
-      - type: from_text
-        conditions:
-          - active_loop: demo_form
-            requested_slot: client_id
-          - active_loop: support_form
-            requested_slot: client_id
-          - active_loop: pricing_form
-            requested_slot: client_id
-
+      - type: custom
+      
   service_type:
     type: text
     mappings:
@@ -145,7 +136,20 @@ slots:
       - type: from_text
         conditions:
           - active_loop: support_form
-            requested_slot: priority
+            requested_slot: 
+  
+  channel_name: 
+    type: categorical
+    values:
+      - webchat
+      - facebook
+      - instagram
+      - telegram
+      - whatsapp
+      - other 
+    influence_conversation: false
+    mappings:
+      - type: custom
   
   live_agent_active:
     type: bool
@@ -163,7 +167,6 @@ slots:
 forms:
   demo_form:
     required_slots:
-      - client_id
       - service_type
       - client_name
       - client_email
@@ -174,7 +177,6 @@ forms:
 
   support_form:
     required_slots:
-      - client_id
       - ticket_subject
       - ticket_description
       - priority
@@ -184,7 +186,6 @@ forms:
   
   pricing_form:
     required_slots:
-      - client_id
       - service_type
 
 responses:
@@ -197,8 +198,8 @@ responses:
   utter_default:
     - text: "Sorry, I didn't understand that. Can you rephrase?"
 
-  utter_ask_client_id:
-    - text: "Please enter your Client ID. (e.g., CFSD001)"
+  # utter_ask_client_id:
+  #   - text: "Please enter your Client ID. (e.g., CFSD001)"
   utter_ask_service_type:
     - text: "Which service would you like a demo for?"
   utter_ask_client_name:
@@ -221,8 +222,8 @@ responses:
   utter_ask_priority:
     - text: "Priority? (low / medium / high / urgent)"
 
-  utter_ask_pricing_client_id:
-    - text: "Please provide your Client ID (e.g., CFSD001) so I can fetch pricing for you."
+  # utter_ask_pricing_client_id:
+  #   - text: "Please provide your Client ID (e.g., CFSD001) so I can fetch pricing for you."
   utter_ask_pricing_service_type:
     - text: "Which service would you like a pricing for?"
 
@@ -233,6 +234,8 @@ responses:
     - text: "Your live agent session has ended. You're now chatting with the bot again 🤖"
 
 actions:
+  - action_set_initial_context
+  - action_session_start
   - validate_demo_form
   - action_submit_demo_form
   - validate_support_form
@@ -242,4 +245,5 @@ actions:
   - action_check_live_agent
   - action_escalate_to_agent
   - action_end_agent_session
-  - action_forward_to_agent
+  - action_resume
+  

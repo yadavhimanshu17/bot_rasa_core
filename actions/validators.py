@@ -8,7 +8,7 @@ from rasa_sdk.executor import CollectingDispatcher
 from datetime import datetime
 
 
-CLIENT_ID_RE = re.compile(r"^[A-Za-z]{2,}\d{0,}$")  # loosened pattern; adjust as needed
+CLIENT_ID_RE = re.compile(r"^[A-Za-z]{2,}\d{0,}$")  
 
 def _norm(v):
     return (v or "").strip()
@@ -47,22 +47,9 @@ class ValidateDemoForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict,
     ) -> List[Text]:
-        # keep order from domain
         return slots_mapped_in_domain
 
-    def validate_client_id(
-        self,
-        slot_value: Any,
-        dispatcher: CollectingDispatcher,
-        tracker: Tracker,
-        domain: DomainDict,
-    ) -> Dict[Text, Any]:
-        val = _norm(slot_value).upper()
-        if CLIENT_ID_RE.match(val):
-            return {"client_id": val}
-        dispatcher.utter_message(text="❌ Client ID must be like CFSD001.")
-        return {"client_id": None}
-
+    
     def validate_client_email(self, slot_value: Any, dispatcher, tracker, domain) -> Dict:
         val = _norm(slot_value)
         if re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", val, flags=re.I):
@@ -91,7 +78,7 @@ class ValidateDemoForm(FormValidationAction):
         dispatcher.utter_message(text="Time format: HH:MM (24h).")
         return {"demo_time": None}
 
-    # simple mandatory text
+    
     def validate_service_type(self, slot_value, dispatcher, tracker, domain) -> Dict:
         v = _norm(slot_value)
         if v:
@@ -107,7 +94,6 @@ class ValidateDemoForm(FormValidationAction):
         return {"client_name": None}
 
     def validate_notes(self, slot_value, dispatcher, tracker, domain) -> Dict:
-        # notes optional, normalize
         return {"notes": _norm(slot_value)}
 
 
@@ -122,13 +108,7 @@ class ValidateSupportForm(FormValidationAction):
     async def required_slots(self, slots_mapped_in_domain, dispatcher, tracker, domain: DomainDict):
         return slots_mapped_in_domain
 
-    def validate_client_id(self, slot_value: Any, dispatcher: CollectingDispatcher, tracker: Tracker, domain: DomainDict) -> Dict:
-        v = _norm(slot_value).upper()
-        if CLIENT_ID_RE.match(v):
-            return {"client_id": v}
-        dispatcher.utter_message(text="❌ Client ID looks invalid. Example: CFSD001")
-        return {"client_id": None}
-
+   
     def validate_ticket_subject(self, slot_value, dispatcher, tracker, domain):
         v = _norm(slot_value)
         if v:
@@ -182,18 +162,7 @@ class ValidatePricingForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict,
     ) -> List[Text]:
-        # keep order from domain
+        
         return slots_mapped_in_domain
 
-    def validate_client_id(
-        self,
-        slot_value: Any,
-        dispatcher: CollectingDispatcher,
-        tracker: Tracker,
-        domain: DomainDict,
-    ) -> Dict[Text, Any]:
-        val = _norm(slot_value).upper()
-        if CLIENT_ID_RE.match(val):
-            return {"client_id": val}
-        dispatcher.utter_message(text="❌ Client ID must be like CFSD001.")
-        return {"client_id": None}
+    

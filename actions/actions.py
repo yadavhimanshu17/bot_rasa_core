@@ -1,13 +1,12 @@
-# actions/actions.py
 from typing import Any, Dict, List, Text
 from rasa_sdk import Action, Tracker
-from rasa_sdk.events import SlotSet, FollowupAction, UserUtteranceReverted
+from rasa_sdk.events import SlotSet, FollowupAction
 from rasa_sdk.executor import CollectingDispatcher
 from rasa_sdk.types import DomainDict
-from rasa_sdk.forms import FormValidationAction, Action
+from rasa_sdk.forms import Action
 from datetime import datetime
-import redis.asyncio as aioredis
-
+from rasa_sdk.events import SlotSet, ConversationPaused, ConversationResumed
+from rasa_sdk.events import SessionStarted, ActionExecuted
 import asyncio
 import httpx
 import os
@@ -20,6 +19,8 @@ from actions.db import get_conn, put_conn, ensure_registry_and_schema, write_bot
 
 CENTRAL_BASE = os.getenv("CENTRAL_GATEWAY_URL", "http://localhost:8000")
 logger = logging.getLogger(__name__)
+
+
 
 
 # -------------------
@@ -52,7 +53,7 @@ class ActionSubmitDemoForm(Action):
 
         return [
             SlotSet("requested_slot", None),
-            SlotSet("client_id", None),
+            # SlotSet("client_id", None),
             SlotSet("service_type", None),
             SlotSet("client_name", None),
             SlotSet("client_email", None),
@@ -92,7 +93,7 @@ class ActionSubmitSupportForm(Action):
 
         return [
             SlotSet("requested_slot", None),
-            SlotSet("client_id", None),
+            # SlotSet("client_id", None),
             SlotSet("ticket_subject", None),
             SlotSet("ticket_description", None),
             SlotSet("priority", None),
@@ -130,8 +131,9 @@ class ActionFetchPricing(Action):
 
         registry = ensure_registry_and_schema(client_id, "pricing")
         schema_name = registry["schema_name"]
+        generic_id = registry["generic_id"]  # <-- Get the CORRECT ID
         table_name = registry["schema_structure"].get("table")
-
+        
         conn = get_conn()
         try:
             with conn.cursor() as cur:
@@ -154,7 +156,7 @@ class ActionFetchPricing(Action):
                 )
                 write_bot_report(
                     client_id,
-                    schema_name,
+                    generic_id,  # <-- USE THE CORRECT ID
                     {
                         "event": "pricing_view",
                         "service_type": service_type,
@@ -162,7 +164,7 @@ class ActionFetchPricing(Action):
                         "requested_at": datetime.utcnow().isoformat() + "Z",
                     },
                 )
-                return [SlotSet("client_id", None), SlotSet("service_type", None)]
+                return [ SlotSet("service_type", None)]
 
             lines = []
             for r in rows:
@@ -184,7 +186,7 @@ class ActionFetchPricing(Action):
 
             write_bot_report(
                 client_id,
-                schema_name,
+                generic_id,  # <-- USE THE CORRECT ID
                 {
                     "event": "pricing_view",
                     "service_type": service_type,
@@ -205,21 +207,7 @@ class ActionFetchPricing(Action):
         finally:
             put_conn(conn)
 
-        return [SlotSet("client_id", None), SlotSet("service_type", None)]
-
-
-# -------------------
-# Redis helper
-# -------------------
-async def set_live_agent_session(user_id: str, active: bool):
-    redis = await aioredis.from_url("redis://localhost:6379", decode_responses=True)
-    key = f"user:{user_id}:live_agent"
-    if active:
-        await redis.set(key, "active")
-    else:
-        await redis.delete(key)
-    await redis.close()
-
+        return [ SlotSet("service_type", None)]
     
 
 # -------------------
@@ -254,54 +242,18 @@ class ActionEscalateToAgent(Action):
 
         session_id = data.get("session_id")
 
-        # Debug log
         print(f"[ESCALATE] client_id={client_id} user_id={user_id} session_id={session_id}")
 
         dispatcher.utter_message(response="utter_escalating")
 
+        dispatcher.utter_message(json_message={"event": "handoff", "session_id": session_id})
+
         return [
+            ConversationPaused(),
             SlotSet("live_agent_active", True),
             SlotSet("live_agent_session_id", session_id),
             SlotSet("client_id", client_id),
         ]
-
-
-
-# -------------------
-# Live Agent Check (NEW)
-# -------------------
-class ActionCheckLiveAgent(Action):
-    def name(self) -> Text:
-        return "action_check_live_agent"
-
-    async def run(self, dispatcher, tracker, domain):
-        client_id = tracker.get_slot("client_id") or tracker.sender_id.split("_")[0]
-        user_id = tracker.sender_id
-
-        try:
-            async with httpx.AsyncClient() as client:
-                url = f"{CENTRAL_BASE}/live_agent_sessions/by_user/{client_id}/{user_id}"
-                r = await client.get(url, timeout=15.0)
-                print(f"[CHECK] GET {url} status={r.status_code} response={r.text}")
-
-                if r.status_code == 200:
-                    data = r.json()
-                    session_id = data.get("session_id")
-                    print(f"[CHECK] session_id={session_id}")
-
-                    if session_id:
-                        return [
-                            SlotSet("live_agent_active", True),
-                            SlotSet("live_agent_session_id", session_id),
-                        ]
-        except Exception as e:
-            logger.exception("ActionCheckLiveAgent error: %s", e)
-
-        return [
-            SlotSet("live_agent_active", False),
-            SlotSet("live_agent_session_id", None),
-        ]
-
 
 
 # -------------------
@@ -316,29 +268,72 @@ class ActionEndAgentSession(Action):
         if session_id:
             async with httpx.AsyncClient() as client:
                 await client.post(f"{CENTRAL_BASE}/live_agent_sessions/end/{session_id}")
-        dispatcher.utter_message(response="utter_end_agent_session")
-        return [SlotSet("live_agent_active", False), SlotSet("live_agent_session_id", None)]
+
+        dispatcher.utter_message(text="✅ Live agent session ended. Resuming bot...")
+
+        return [
+            SlotSet("live_agent_active", False),
+            SlotSet("live_agent_session_id", None),
+            FollowupAction("action_resume")   
+        ]
 
 
 # -------------------
-# Forward message to agent (NEW)
+# Resume Action (Sahi Code)
 # -------------------
-# class ActionForwardToAgent(Action):
-#     def name(self) -> Text:
-#         return "action_forward_to_agent"
+class ActionResume(Action):
+    def name(self) -> Text:
+        return "action_resume"
 
-#     async def run(self, dispatcher, tracker, domain):
-#         if tracker.get_slot("live_agent_active"):
-#             message = tracker.latest_message.get("text")
-#             session_id = tracker.get_slot("live_agent_session_id")
+    async def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
 
-#             print(f"[FORWARD] active session_id={session_id} message={message}")
+        dispatcher.utter_message(text="🤖 Bot is now active again. How can I help you?")
+        
+        return [
+            ConversationResumed(),
+            SlotSet("live_agent_active", False),
+            SlotSet("live_agent_session_id", None),
+        ]
 
-#             if session_id and message:
-#                 async with httpx.AsyncClient() as client:
-#                     await client.post(
-#                         f"{CENTRAL_BASE}/live_agent_sessions/forward",
-#                         json={"session_id": session_id, "message": message},
-#                         timeout=5.0,
-#                     )
-#         return []
+
+class ActionSessionStart(Action):
+    
+    def name(self) -> Text:
+        return "action_session_start"
+
+    async def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+        
+        events = [SessionStarted()] 
+        
+        
+        metadata = tracker.get_slot("session_started_metadata") or {}
+        
+        client_id_from_metadata = metadata.get("client_id")
+        if client_id_from_metadata:
+            client_id = client_id_from_metadata.upper().strip()
+            events.append(SlotSet("client_id", client_id))
+            logger.info(f"SessionStart: Set client_id={client_id}")
+        else:
+            logger.warning("SessionStart: No client_id in metadata")
+        
+        channel = metadata.get("client_channel")
+        if channel:
+            events.append(SlotSet("channel_name", channel.lower()))
+            logger.info(f"SessionStart: Set channel_name={channel}")
+        
+        events.append(SlotSet("requested_slot", None))
+        
+        events.append(ActionExecuted("utter_greet"))
+        events.append(ActionExecuted("action_listen"))
+
+        return events
