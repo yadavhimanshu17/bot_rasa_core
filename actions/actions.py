@@ -7,7 +7,6 @@ from rasa_sdk.forms import Action
 from datetime import datetime
 from rasa_sdk.events import SlotSet, ConversationPaused, ConversationResumed
 from rasa_sdk.events import SessionStarted, ActionExecuted
-import asyncio
 import httpx
 import os
 import logging
@@ -156,7 +155,7 @@ class ActionFetchPricing(Action):
                 )
                 write_bot_report(
                     client_id,
-                    generic_id,  # <-- USE THE CORRECT ID
+                    generic_id,  
                     {
                         "event": "pricing_view",
                         "service_type": service_type,
@@ -186,7 +185,7 @@ class ActionFetchPricing(Action):
 
             write_bot_report(
                 client_id,
-                generic_id,  # <-- USE THE CORRECT ID
+                generic_id,  
                 {
                     "event": "pricing_view",
                     "service_type": service_type,
@@ -211,129 +210,114 @@ class ActionFetchPricing(Action):
     
 
 # -------------------
-# Escalate to Agent
+# Escalate to Agent (UPDATED)
 # -------------------
 class ActionEscalateToAgent(Action):
-    def name(self):
-        return "action_escalate_to_agent"
+    def name(self): return "action_escalate_to_agent"
 
     async def run(self, dispatcher, tracker, domain):
-        client_id = tracker.get_slot("client_id") or (
-            tracker.sender_id.split("_")[0] if "_" in tracker.sender_id else "CFSD001"
-        )
-        user_id = tracker.sender_id
+        sender_id = tracker.sender_id # Format: "client_id:channel:raw_id" [cite: 103, 121]
+        
+        parts = sender_id.split(":", 2)
+        if len(parts) != 3:
+            logger.error(f"Cannot parse sender_id: {sender_id}. Expected 'client_id:channel:user_id'")
+            dispatcher.utter_message(text="Sorry, your account could not be identified for live support.")
+            return []
+
+        client_id, channel, raw_id = parts[0], parts[1], parts[2]
 
         payload = {
             "client_id": client_id,
-            "user_id": user_id,
-            "channel": "web",
-            "sender_raw_id": user_id,
-            "message": "User requested live agent",
+            "user_id": sender_id, # Poora sender_id as unique user identifier
+            "channel": channel,
+            "sender_raw_id": raw_id,
+            "message": "User requested live agent"
         }
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                # Naya endpoint: /handoff/start [cite: 113, 134]
+                resp = await client.post(f"{CENTRAL_BASE}/handoff/start", json=payload)
+                resp.raise_for_status() # Error ke liye check karega
+                data = resp.json()
+                session_id = data.get("session_id")
 
-        async with httpx.AsyncClient() as client:
-            r = await client.post(
-                f"{CENTRAL_BASE}/live_agent_sessions/start",
-                json=payload,
-                timeout=10.0,
-            )
-            r.raise_for_status()
-            data = r.json()
+                dispatcher.utter_message(response="utter_escalating")
+                dispatcher.utter_message(json_message={"event": "handoff", "session_id": session_id})
 
-        session_id = data.get("session_id")
-
-        print(f"[ESCALATE] client_id={client_id} user_id={user_id} session_id={session_id}")
-
-        dispatcher.utter_message(response="utter_escalating")
-
-        dispatcher.utter_message(json_message={"event": "handoff", "session_id": session_id})
-
-        return [
-            ConversationPaused(),
-            SlotSet("live_agent_active", True),
-            SlotSet("live_agent_session_id", session_id),
-            SlotSet("client_id", client_id),
-        ]
-
+                return [
+                    ConversationPaused(),
+                    SlotSet("live_agent_active", True),
+                    SlotSet("live_agent_session_id", session_id),
+                    SlotSet("client_id", client_id),
+                    SlotSet("channel_name", channel)
+                ]
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 503:
+                dispatcher.utter_message(text="All our agents are busy right now. Please try again in a few moments.")
+            else:
+                logger.error(f"Handoff failed: {e.response.text}")
+                dispatcher.utter_message(text="Sorry, I couldn't connect you to an agent due to a technical issue.")
+            return []
+        except Exception as e:
+            logger.exception(f"Handoff failed with an unexpected error: {e}")
+            dispatcher.utter_message(text="Sorry, an unexpected error occurred while connecting you to an agent.")
+            return []
 
 # -------------------
-# End Agent Session
+# End Agent Session (NEW)
 # -------------------
 class ActionEndAgentSession(Action):
-    def name(self):
-        return "action_end_agent_session"
+    def name(self) -> Text: return "action_end_agent_session"
 
-    async def run(self, dispatcher, tracker, domain):
+    async def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         session_id = tracker.get_slot("live_agent_session_id")
-        if session_id:
+        if not session_id:
+            return [] # Koi active session nahi hai
+
+        try:
             async with httpx.AsyncClient() as client:
-                await client.post(f"{CENTRAL_BASE}/live_agent_sessions/end/{session_id}")
+                # Naya endpoint: /handoff/complete [cite: 114]
+                await client.post(f"{CENTRAL_BASE}/handoff/complete", json={"session_id": session_id})
+        except Exception as e:
+            logger.error(f"Could not end session {session_id}: {e}")
+            # Agar fail ho jaaye, toh user ko batayein lekin bot ko resume na karein
+            dispatcher.utter_message(text="There was an issue ending the session. Please ask the agent to end it manually.")
+            return []
 
-        dispatcher.utter_message(text="✅ Live agent session ended. Resuming bot...")
-
-        return [
-            SlotSet("live_agent_active", False),
-            SlotSet("live_agent_session_id", None),
-            FollowupAction("action_resume")   
-        ]
-
-
-# -------------------
-# Resume Action (Sahi Code)
-# -------------------
-class ActionResume(Action):
-    def name(self) -> Text:
-        return "action_resume"
-
-    async def run(
-        self,
-        dispatcher: CollectingDispatcher,
-        tracker: Tracker,
-        domain: Dict[Text, Any],
-    ) -> List[Dict[Text, Any]]:
-
-        dispatcher.utter_message(text="🤖 Bot is now active again. How can I help you?")
-        
+        dispatcher.utter_message(response="utter_end_agent_session")
         return [
             ConversationResumed(),
             SlotSet("live_agent_active", False),
             SlotSet("live_agent_session_id", None),
         ]
 
-
 class ActionSessionStart(Action):
-    
-    def name(self) -> Text:
+    def name(self) -> Text: 
         return "action_session_start"
 
     async def run(
         self,
-        dispatcher: CollectingDispatcher,
+        dispatcher: "CollectingDispatcher",
         tracker: Tracker,
         domain: Dict[Text, Any],
     ) -> List[Dict[Text, Any]]:
         
-        events = [SessionStarted()] 
+        events = [SessionStarted()]
+        sender_id = tracker.sender_id
         
-        
-        metadata = tracker.get_slot("session_started_metadata") or {}
-        
-        client_id_from_metadata = metadata.get("client_id")
-        if client_id_from_metadata:
-            client_id = client_id_from_metadata.upper().strip()
-            events.append(SlotSet("client_id", client_id))
-            logger.info(f"SessionStart: Set client_id={client_id}")
-        else:
-            logger.warning("SessionStart: No client_id in metadata")
-        
-        channel = metadata.get("client_channel")
-        if channel:
-            events.append(SlotSet("channel_name", channel.lower()))
-            logger.info(f"SessionStart: Set channel_name={channel}")
-        
-        events.append(SlotSet("requested_slot", None))
-        
-        events.append(ActionExecuted("utter_greet"))
-        events.append(ActionExecuted("action_listen"))
+        parts = sender_id.split(":", 2) 
 
+        if len(parts) >= 2:
+            client_id = parts[0]
+            channel_name = parts[1] 
+            
+            events.append(SlotSet("client_id", client_id))
+            
+            events.append(SlotSet("channel_name", channel_name))
+
+        events.append(ActionExecuted("action_listen"))
+        
         return events
+        
+        

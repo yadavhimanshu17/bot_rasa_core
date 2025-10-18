@@ -242,8 +242,6 @@ actions:
   - action_submit_support_form
   - action_fetch_pricing
   - validate_pricing_form
-  - action_check_live_agent
   - action_escalate_to_agent
   - action_end_agent_session
-  - action_resume
   
