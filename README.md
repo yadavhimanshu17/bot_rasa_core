@@ -1,45 +1,214 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
-
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
-
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
-
----
-
-## Edit a file
-
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
-
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+# Rasa Webchat & Live Agent Handoff Framework  
+**Repository:** rasa_multi_project 
+**Client:** CFSD001 ## client-id example  
+**Version:** 1.0.0  
+**Author:** CFSD_CLOUDFORCE  
 
 ---
 
-## Create a file
+## 📘 Overview
 
-Next, you’ll add a new file to this repository.
+The **Rasa Webchat & Live Agent Handoff Framework** is a multi-client conversational AI solution designed to provide intelligent chat automation, dynamic form handling, and seamless handoff between chatbot and human live agents.  
+Built on **Rasa Open Source**, it integrates with **PostgreSQL** for persistent data management and a **Central Gateway** for live agent workflow orchestration.
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
-
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+This framework enables enterprises to serve multiple clients from a single instance, ensuring strict tenant data isolation, configurable workflows, and scalable performance.
 
 ---
 
-## Clone a repository
+## 📑 Table of Contents
+1. [Key Features](#key-features)  
+2. [System Architecture](#system-architecture)  
+3. [Technology Stack](#technology-stack)  
+4. [Environment Setup](#environment-setup)  
+5. [Project Structure](#project-structure)  
+6. [Usage](#usage)  
+7. [Security Notes](#security-notes)  
+8. [License](#license)
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+---
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+## 🚀 Key Features
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+- **Multi-Client (Tenant) Support**  
+  Each client runs in complete isolation using dedicated database schemas.
+
+- **Dynamic Context Identification**  
+  Extracts `client_id` from a structured `sender_id` format (`{client_id}:{channel}:{user_id}`).
+
+- **Advanced Form Handling**  
+  Handles complex forms (demo requests, support tickets, pricing lookups) dynamically per client.
+
+- **Live Agent Handoff & Return**  
+  Seamless transfer between bot and human agents through a Central Gateway API.
+
+- **Persistent Storage (PostgreSQL)**  
+  All conversation data, configurations, and form submissions are stored safely per client schema.
+
+- **Session Persistence (Redis)**  
+  Tracks conversation context and ensures continuity across sessions.
+
+- **Custom Connector**  
+  A dedicated webhook manages two-way communication with external systems (e.g., live agent UI).
+
+---
+
+## 🏗️ System Architecture
+
+                      +----------------------+
+                      |   Webchat Widget     |
+                      | (React / WebSocket)  |
+                      +----------+-----------+
+                                 |
+                                 v
+                     +-----------+------------+
+                     |     Rasa NLU & Core    |
+                     |  (Intent & Dialogue)   |
+                     +-----------+------------+
+                                 |
+               +-----------------+----------------+
+               |                                  |
+               v                                  v
+      +--------+--------+              +----------+---------+
+      |  Action Server   |              |  Redis (Tracker)  |
+      | (Business Logic) |              | Session Persistence|
+      +--------+--------+              +----------+---------+
+               |
+               v
+ +-------------+--------------+
+ |  PostgreSQL (Multi-schema) |
+ |  client_id-based isolation |
+ +-------------+--------------+
+               |
+               v
+ +-------------+--------------+
+ | Central Gateway (API Layer)|
+ | Live Agent Handoff Mgmt    |
+ +-----------------------------+
+
+
+
+**Flow Summary:**
+1. A user message arrives from the webchat widget with a structured `sender_id`.  
+2. Rasa NLU identifies the intent and triggers dialogue actions.  
+3. Custom actions access the appropriate PostgreSQL schema using the extracted `client_id`.  
+4. If escalation is required, the action server calls the Central Gateway for live agent handoff.  
+5. Redis ensures ongoing conversation context persistence.
+
+---
+
+## ⚙️ Technology Stack
+
+| Component | Technology |
+|------------|-------------|
+| **Conversational AI** | Rasa Open Source (v3.6.21) |
+| **Programming Language** | Python 3.10+ |
+| **Database** | PostgreSQL 12+ |
+| **Session Store** | Redis |
+| **Web Frontend** | React (Webchat Widget) |
+| **Core Libraries** | `rasa-sdk`, `psycopg2-binary`, `httpx`, `python-dotenv` |
+
+---
+
+## 🧩 Environment Setup
+
+### 1. Prerequisites
+Ensure the following are installed:
+- Python 3.10+  
+- PostgreSQL 12+  
+- Redis (latest stable)  
+- Rasa CLI v3.6.21  
+
+### 2. Clone the Repository
+```bash
+git clone <your-repository-url>
+cd rasa_documentation_report
+
+
+
+## [CREATE VIRTUAL ENVIORONMENT]
+
+python -m venv .venv
+source .venv/bin/activate        # For Linux/macOS
+# OR
+.venv\Scripts\activate           # For Windows
+
+
+## [Install Dependencies]
+
+pip install -r requirements.txt
+
+
+## [Configure Environment Variables]
+
+Create a .env file in the root directory:
+CENTRAL_GATEWAY_URL=http://localhost:8000
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=bot_db_cfsd
+DB_USER=cfsd_cloudforce
+DB_PASS=cfsd_cloudforce
+REDIS_PASSWORD=StrongPassword123!
+
+
+## TRAIN THE MODEL
+ rasa train --domain domain/
+
+
+Start Servers
+
+Rasa Server (Core + NLU):
+rasa run --enable-api --cors "*" --connector rest --debug
+
+Action Server (Custom Logic):
+rasa run actions --port 5055
+
+
+
+📂 Project Structure
+rasa_documentation_report/
+│
+├── actions/                   # Custom Python actions
+│   ├── actions.py
+│   └── validators.py
+│
+├── data/                      # NLU training data (intents, entities)
+│   ├── nlu.yml
+│   ├── rules.yml
+│   └── stories.yml
+│
+├── domain/                    # Domain configuration (slots, forms, responses)
+│   └── domain.yml
+│
+├── config.yml                 # NLU pipeline & policies
+├── credentials.yml            # Channel configurations
+├── endpoints.yml              # Action server and tracker configuration
+├── requirements.txt
+├── .env                       # Environment variables
+└── README.md
+
+
+
+
+💬 Usage Notes
+
+Ensure PostgreSQL schemas are properly configured for each client (e.g., client_cfsd003_demo_requests).
+
+Use a structured sender_id format:
+
+{client_id}:{channel}:{user_id}
+Example: CFSD001:webchat:user_123
+
+
+The system auto-detects client context from this identifier and connects to the correct schema.
+
+Live agent handoff is managed via the Central Gateway API, ensuring complete session lifecycle tracking.
+
+🔐 Security Notes
+
+Validate all user inputs with form validators to prevent injection attacks.
+
+Sanitize database queries using psycopg2.sql.Identifier.
+
+Encrypt sensitive API credentials (e.g., tokens in channel_credentials table).
+
+Always run production instances over HTTPS.
