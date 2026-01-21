@@ -1,0 +1,133 @@
+version: "3.1"
+
+nlu:
+
+# ----------------------------------------------------
+# HOTEL MAIN FLOW
+# ----------------------------------------------------
+
+- intent: hotel_request
+  examples: |
+    - help me find a hotel
+    - can you suggest some hotels
+    - I need a place to stay
+    - find hotels for me
+    - show me hotel options
+    - need hotel suggestions
+    - looking for a hotel
+    - I want to book a hotel
+    - hotel booking
+
+- intent: provide_city
+  examples: |
+    - I want to stay in [Mumbai](city)
+    - hotel in [Delhi](city)
+    - book a hotel in [Dubai](city)
+    - find hotels in [Goa](city)
+    - my destination is [London](city)
+    - staying in [Goa](city)
+    - traveling to [Bangkok](city)
+    - visiting [Singapore](city)
+    - plan stay in [New York](city)
+    - accommodation in [Tokyo](city)
+
+- intent: provide_dates
+  examples: |
+    - from [2025-12-20](start_date) to [2025-12-25](end_date)
+    - I will check in on [2025-12-20](start_date)
+    - leaving on [2025-12-30](end_date)
+    - staying from [10 Feb](start_date) to [15 Feb](end_date)
+    - my check-in is [25 Dec](start_date)
+    - checkout [30 Dec](end_date)
+
+- intent: provide_guests
+  examples: |
+    - we are [2](number_value) guests
+    - booking for [3](number_value)
+    - total [4](number_value) people
+    - staying [5](number_value) members
+    - for [1](number_value) person
+    - need rooms for [6](number_value)
+
+# ----------------------------------------------------
+# BUTTON + USER SELECTION INTENTS (NO JSON)
+# ----------------------------------------------------
+
+- intent: select_hotel
+  examples: |
+    - HOTEL DB001
+    - HOTEL DB002
+    - select this hotel
+    - choose this one
+    - I want this hotel
+    - book this hotel
+    - take this hotel
+    - this hotel please
+
+- intent: select_room
+  examples: |
+    - ROOM Deluxe
+    - ROOM Premium
+    - choose deluxe room
+    - I want premium
+    - select this room
+    - book deluxe
+    - premium room
+
+- intent: hotel_show_more
+  examples: |
+    - show more hotels
+    - more hotels
+    - next hotels
+
+
+- intent: no_more_options
+  examples: |
+    - DONE
+    - no more
+    - that's enough
+    - stop here
+    - nothing else
+    - finish options
+
+- intent: confirm_hotel_booking
+  examples: |
+    - CONFIRM
+    - Confirm
+    - confirm
+    - ✔ Confirm
+    - Yes Confirm
+    - yes
+    - okay
+    - OK
+    - proceed
+    - book it
+    - go ahead
+    - finalize booking
+    - ok confirm
+
+
+- intent: cancel_hotel_booking
+  examples: |
+    - CANCEL
+    - no cancel
+    - stop booking
+    - not this one
+    - cancel it
+    - go back
+    - discard
+
+# ----------------------------------------------------
+# CHANGE SEARCH
+# ----------------------------------------------------
+
+- intent: change_search
+  examples: |
+    - change city
+    - change dates
+    - change guests
+    - modify search
+    - update search
+    - I want to change something
+
+

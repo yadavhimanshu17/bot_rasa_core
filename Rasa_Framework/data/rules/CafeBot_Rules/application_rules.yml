@@ -1,0 +1,34 @@
+version: "3.1"
+
+rules:
+
+# =========================================
+# 🔹 Start Application Status Flow
+# =========================================
+- rule: Start application status check
+  steps:
+    - intent: start_application_status
+    - action: action_set_application_status_flow
+    - action: application_status_form
+    - active_loop: application_status_form
+
+
+# =========================================
+# 🔹 Submit Application ID & Fetch Status
+# =========================================
+- rule: Submit application ID and fetch status
+  condition:
+    - active_loop: application_status_form
+  steps:
+    - action: application_status_form
+    - active_loop: null
+    - action: action_fetch_application_status
+
+
+# =========================================
+# 🔹 Cancel Application Status Flow
+# =========================================
+- rule: Cancel application status check
+  steps:
+    - intent: cancel_application_status
+    - action: utter_cancel_application_status

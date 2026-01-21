@@ -1,0 +1,34 @@
+version: "3.1"
+
+rules:
+
+  # ---------------------------
+  # START FLIGHT ALERT FLOW
+  # ---------------------------
+  - rule: start travel alerts form
+    steps:
+      - intent: check_flight_alerts
+      - action: action_set_alerts_flow
+      - action: travel_alerts_form
+      - active_loop: travel_alerts_form
+
+  # ---------------------------
+  # USER DIRECTLY PROVIDES PNR
+  # ---------------------------
+  - rule: direct pnr provided
+    steps:
+      - intent: provide_pnr
+      - action: travel_alerts_form
+      - active_loop: travel_alerts_form
+
+  # ---------------------------
+  # SUBMIT FORM (ONLY ONCE)
+  # ---------------------------
+  - rule: submit travel alerts form
+    condition:
+      - active_loop: travel_alerts_form
+    steps:
+      - action: travel_alerts_form
+      - active_loop: null
+      - action: action_fetch_travel_alerts
+      

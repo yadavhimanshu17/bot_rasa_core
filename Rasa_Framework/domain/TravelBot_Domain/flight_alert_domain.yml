@@ -1,0 +1,47 @@
+version: "3.1"
+
+intents:
+  - check_flight_alerts
+  - provide_pnr
+
+entities:
+  - pnr
+
+slots:
+
+  # ================================
+  # FLIGHT ALERTS (PNR ONLY)
+  # ================================
+  pnr:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: pnr
+      - type: from_text
+        conditions:
+          - active_loop: travel_alerts_form
+            requested_slot: pnr
+
+  # Raw backend response
+  travel_alerts_raw:
+    type: any
+    influence_conversation: false
+    mappings: []
+
+forms:
+  travel_alerts_form:
+    required_slots:
+      - pnr
+
+responses:
+
+  utter_ask_pnr:
+    - text: |
+        ✈️ Please share your **PNR** to check flight alerts.
+        Example: *AI3K9F*
+
+actions:
+  - action_set_alerts_flow
+  - action_fetch_travel_alerts
+  # - action_classify_alert_response

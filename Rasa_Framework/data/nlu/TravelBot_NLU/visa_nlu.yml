@@ -1,0 +1,124 @@
+version: "3.1"
+
+nlu:
+
+# -------------------------------
+# VISA INQUIRY
+# -------------------------------
+- intent: visa_inquiry
+  examples: |
+    - Do I need a visa for [Japan](country)?
+    - Do I need a visa for [Bali](city) in [Indonesia](country)?
+    - Do I need a visa for [Bali](city)?
+    - Visa for [Bali](city)
+    - What are the visa requirements for [USA](country)?
+    - What are the visa requirements for [United States](country)?
+    - Visa requirement for [Thailand](country)
+    - Is visa required for [Dubai](city) in [UAE](country)?
+    - Do I need a visa for [Dubai](city)?
+    - Can you check visa rules for [Singapore](country)?
+    - Visa for [London](city) in [United Kingdom](country)
+    - Visa rules for [Dubai](city)
+    - Need visa for [Dubai](city)
+    - I want visa info for [UAE](country)
+    - I want visa requirement
+    - visa requirements
+    - visa requirement
+    - visa info
+    - visa
+    - visa details
+    - need visa
+    - visa help
+    - check visa
+
+# -------------------------------
+# NATIONALITY
+# -------------------------------
+- intent: provide_nationality
+  examples: |
+    - My nationality is [Indian](nationality)
+    - [Indian](nationality)
+    - I hold an [Indian](nationality) passport
+    - I'm an [Indian](nationality) citizen
+
+# -------------------------------
+# DESTINATION (CITY + COUNTRY)
+# -------------------------------
+- intent: provide_destination
+  examples: |
+    - I am travelling to [Japan](country)
+    - The country is [Indonesia](country)
+    - Destination is [United States](country)
+    - Going to [Dubai](city) in [UAE](country)
+    - Going to [Dubai](city)
+    - Travelling to [Dubai](city)
+    - I'm going to [Bali](city)
+    - [Japan](country), [Tokyo](city)
+    - [Indonesia](country), [Bali](city)
+
+# -------------------------------
+# YES ASSISTANCE
+# -------------------------------
+- intent: visa_assistance_yes
+  examples: |
+    - Yes, please help with visa
+    - Yes I want assistance
+    - Can you help me with the visa application?
+    - I need support with my visa
+    - Please assist with visa process
+
+# -------------------------------
+# SELECT VISA SERVICE
+# -------------------------------
+- intent: select_visa_service
+  examples: |
+    - document
+    - DOCUMENT
+    - express
+    - EXPRESS
+    - full
+    - FULL
+
+
+- lookup: country
+  examples: |
+    - India
+    - Indonesia
+    - Thailand
+    - Singapore
+    - UAE
+    - United States
+    - United Kingdom
+    - Japan
+
+- lookup: nationality
+  examples: |
+    - Indian
+    - American
+    - British
+    - Japanese
+    - Indonesian
+    - Emirati
+
+# -------------------------------
+# SYNONYMS (VERY IMPORTANT)
+# -------------------------------
+entity_synonyms:
+  - synonym: United Arab Emirates
+    examples: |
+      - UAE
+      - U.A.E
+      - Emirates
+
+  - synonym: United States
+    examples: |
+      - USA
+      - US
+      - U.S.
+      - America
+
+  - synonym: United Kingdom
+    examples: |
+      - UK
+      - U.K.
+      - Britain

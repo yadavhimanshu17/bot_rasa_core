@@ -1,0 +1,103 @@
+version: "3.1"
+
+rules:
+
+# =========================================================
+# ✈️ ACTIVATE FLIGHT SEARCH FORM
+# =========================================================
+- rule: Activate flight search form
+  steps:
+    - intent: flight_search
+    - action: action_set_flight_flow
+    - action: flight_search_form
+    - active_loop: flight_search_form
+
+
+# =========================================================
+# ✈️ SUBMIT FLIGHT SEARCH FORM → SEARCH FLIGHTS
+# =========================================================
+- rule: Submit flight search form
+  condition:
+    - active_loop: flight_search_form
+  steps:
+    - action: flight_search_form
+    - active_loop: null
+    - action: action_search_flights
+
+
+# =========================================================
+# 🎟 USER SELECTS FLIGHT → STORE ID → CUSTOMER DETAILS FORM
+# =========================================================
+- rule: User selects flight
+  steps:
+    - intent: select_flight
+    - action: action_store_selected_flight
+    - action: flight_customer_details_form
+    - active_loop: flight_customer_details_form
+
+
+# =========================================================
+# 🧍 SUBMIT CUSTOMER DETAILS → CREATE BOOKING
+# =========================================================
+- rule: Submit flight customer details form
+  condition:
+    - active_loop: flight_customer_details_form
+  steps:
+    - action: flight_customer_details_form
+    - active_loop: null
+    - action: action_create_flight_booking
+
+
+# =========================================================
+# 🔄 SHOW MORE FLIGHTS (PAGINATION)
+# =========================================================
+- rule: Show more flight options
+  steps:
+    - intent: flight_show_more
+    - action: action_show_more_flights
+
+
+# =========================================================
+# 💰 PRICE CHANGE ACCEPT → REBOOK
+# =========================================================
+- rule: Accept price change
+  condition:
+    - slot_was_set:
+        - selected_flight_id
+  steps:
+    - intent: affirm
+    - action: action_create_flight_booking
+
+
+# =========================================================
+# 💳 PAYMENT RETRY
+# =========================================================
+- rule: Retry payment
+  steps:
+    - intent: try_another_payment
+    - action: action_create_flight_booking
+
+
+# =========================================================
+# 🔁 MODIFY SEARCH (REUSE FORM)
+# =========================================================
+- rule: Modify departure date
+  steps:
+    - intent: deny_alternative_date
+    - action: action_modify_departure_date
+    - action: flight_search_form
+    - active_loop: flight_search_form
+
+- rule: Modify origin
+  steps:
+    - intent: try_nearby_airport
+    - action: action_modify_source_city
+    - action: flight_search_form
+    - active_loop: flight_search_form
+
+- rule: Modify destination
+  steps:
+    - intent: try_nearby_destination
+    - action: action_modify_destination_city
+    - action: flight_search_form
+    - active_loop: flight_search_form

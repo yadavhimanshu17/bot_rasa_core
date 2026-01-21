@@ -1,0 +1,211 @@
+version: "3.1"
+
+###############################################
+# INTENTS
+###############################################
+intents:
+  - ask_insurance
+  - choose_insurance_plan
+  - provide_traveler_age
+  - provide_conditions
+  - no_medical_conditions
+  - accept_waiver
+  - reject_waiver
+  - accept_special_plan
+  - reject_special_plan
+  - confirm_insurance_purchase
+  - decline_insurance
+
+
+###############################################
+# ENTITIES
+###############################################
+entities:
+  - plan_id
+  - pre_existing_conditions
+
+
+###############################################
+# SLOTS
+###############################################
+slots:
+
+  plan_id:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+
+  insurance_plans:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+        
+  pre_existing_conditions:
+    type: list
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: pre_existing_conditions
+        
+
+  waiver_selected:
+    type: bool
+    influence_conversation: true
+    mappings:
+      - type: from_intent
+        intent: accept_waiver
+        value: true
+      - type: from_intent
+        intent: reject_waiver
+        value: false
+
+  special_selected:
+    type: bool
+    influence_conversation: true
+    mappings:
+      - type: from_intent
+        intent: accept_special_plan
+        value: true
+      - type: from_intent
+        intent: reject_special_plan
+        value: false
+
+  
+  linked_booking_id:
+    type: text
+    influence_conversation: false
+    mappings: []
+
+  linked_booking_type:
+    type: text
+    influence_conversation: false
+    mappings: []
+
+  waiver_price:
+    type: float
+    influence_conversation: false
+    mappings: []
+
+  special_price:
+    type: float
+    influence_conversation: false
+    mappings: []
+
+  medical_message:
+    type: text
+    influence_conversation: false
+    mappings: []
+
+  base_price:
+    type: float
+    influence_conversation: false
+    mappings: []
+
+  final_price:
+    type: float
+    influence_conversation: false
+    mappings: []
+
+  policy_id:
+    type: text
+    influence_conversation: false
+    mappings: []
+  
+  insurance_booking_data:
+    type: any
+    influence_conversation: false
+    mappings: 
+      - type: custom
+
+
+
+###############################################
+# FORMS
+###############################################
+forms:
+  insurance_age_form:
+    required_slots:
+      - numeric_value
+
+###############################################
+# RESPONSES
+###############################################
+responses:
+
+  
+  
+  utter_ask_pre_existing_conditions:
+    - text: "Do you have any pre-existing medical conditions? Please select:"
+      buttons:
+        - title: "Asthma"
+          payload: '/provide_conditions{{"pre_existing_conditions":"asthma"}}'
+        - title: "Diabetes"
+          payload: '/provide_conditions{{"pre_existing_conditions":"diabetes"}}'
+        - title: "Hypertension"
+          payload: '/provide_conditions{{"pre_existing_conditions":"hypertension"}}'
+        - title: "Thyroid"
+          payload: '/provide_conditions{{"pre_existing_conditions":"thyroid"}}'
+        - title: "Heart Condition"
+          payload: '/provide_conditions{{"pre_existing_conditions":"heart"}}'
+        - title: "No Conditions"
+          payload: "/no_medical_conditions"
+
+
+  utter_medical_validation_result:
+    - text: "{medical_message}"
+
+  utter_ask_waiver_selected:
+    - text: "Would you like to add a medical waiver to your plan?"
+      buttons:
+        - title: "Yes, add waiver"
+          payload: "/accept_waiver"
+        - title: "No"
+          payload: "/reject_waiver"
+
+  utter_ask_special_selected:
+    - text: "Would you like to upgrade to the special plan?"
+      buttons:
+        - title: "Yes, upgrade"
+          payload: "/accept_special_plan"
+        - title: "No"
+          payload: "/reject_special_plan"
+
+  # utter_confirm_insurance_summary:
+  #   - text: |
+  #       Perfect! Here's your insurance summary:
+  #       • Plan: {plan_id}
+  #       • Base price: ₹{base_price}
+  #       • Waiver added: {waiver_selected}
+  #       • Special upgrade: {special_selected}
+  #       • Final Price: ₹{final_price}
+
+  #       Confirm purchase?
+  #     buttons:
+  #       - title: "Confirm"
+  #         payload: "/confirm_insurance_purchase"
+  #       - title: "Cancel"
+  #         payload: "/decline_insurance"
+
+  
+  # utter_no_insurance_selected:
+  #   - text: "No problem! I will continue without insurance."
+
+
+###############################################
+# ACTIONS
+###############################################
+actions:
+  - action_fetch_insurance_plans
+  - action_store_selected_plan
+  - action_validate_medical
+  - action_apply_waiver
+  - action_apply_special
+  - action_finalize_insurance
+  - action_show_insurance_summary
+  - action_handle_insurance_decline
+  - action_show_final_booking_summary
+  - validate_insurance_form

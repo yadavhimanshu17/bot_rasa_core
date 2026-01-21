@@ -1,0 +1,157 @@
+version: "3.1"
+
+intents:
+  - hotel_request
+  - provide_city
+  - provide_dates
+  - provide_guests
+  - hotel_show_more
+  - select_hotel
+  - select_room
+  - confirm_hotel_booking
+  - cancel_hotel_booking
+  - no_more_options
+  - change_search
+
+entities:
+  - hotel_id
+  - room_type
+  - field
+
+slots:
+
+  # ---------------------------
+  # RESULT PAGINATION
+  # ---------------------------
+  hotel_list:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  hotel_page:
+    type: float
+    initial_value: 0
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  # ---------------------------
+  # SELECTION
+  # ---------------------------
+  hotel_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: hotel_id
+
+  selected_hotel:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  room_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: room_type
+      - type: custom
+
+  room_price:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+  room_max_guests:
+    type: float
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  hotel_booking_data:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+  # ---------------------------
+  # GENERIC CHANGE FIELD
+  # ---------------------------
+  field:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: field
+
+
+# ===========================
+# FORMS
+# ===========================
+forms:
+  hotel_search_form:
+    required_slots:
+      - destination_city
+      - start_date
+      - end_date
+      - numeric_value
+  
+  hotel_customer_details_form:
+    required_slots:
+      - customer_name
+      - customer_email
+      - customer_phone
+
+
+# ===========================
+# RESPONSES (NO DATE ASK)
+# ===========================
+responses:
+
+  
+  
+  utter_no_hotels_found:
+    - text: |
+        😔 No hotels found for these dates in this city.
+        You can try changing dates or city.
+
+  utter_all_options_shown:
+    - text: |
+        ✅ These were all the available hotel options.
+        Would you like to try another city or date?
+
+  utter_ask_confirm_booking:
+    - text: "✅ Should I confirm this hotel booking?"
+
+
+# ===========================
+# ACTIONS
+# ===========================
+actions:
+  # flow
+  - action_set_hotel_flow
+
+  
+  # search & selection
+  - action_search_hotels
+  - action_show_more_hotels
+  - action_select_hotel
+  - action_select_room
+
+  # booking
+  - action_prepare_booking_summary
+  - action_confirm_hotel_booking
+  - action_cancel_hotel_booking
+  
+  # post flow
+  - action_next_step_after_no_more_options
+  - action_handle_change_search
+  - action_offer_insurance_after_hotel
+
+  # validation
+  - validate_hotel_search_form
+  - validate_hotel_customer_details_form

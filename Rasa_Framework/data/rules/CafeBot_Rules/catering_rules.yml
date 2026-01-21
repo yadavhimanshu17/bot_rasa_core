@@ -1,0 +1,72 @@
+version: "3.1"
+
+rules:
+
+# =========================================================
+# 1️⃣ START CATERING FLOW
+# =========================================================
+- rule: Start catering flow
+  steps:
+    - intent: catering_inquiry
+    - action: action_set_catering_flow
+    - action: action_start_catering
+    - action: catering_details_form
+    - active_loop: catering_details_form
+
+# =========================================================
+# 2️⃣ SUBMIT CATERING DETAILS → SEARCH PACKAGES
+# =========================================================
+- rule: Submit catering details
+  condition:
+    - active_loop: catering_details_form
+  steps:
+    - action: catering_details_form
+    - active_loop: null
+    - action: action_search_catering
+
+# =========================================================
+# 3️⃣ USER SELECTS PACKAGE → PREPARE ORDER
+# =========================================================
+- rule: Capture and prepare catering package
+  steps:
+    - intent: select_catering_package
+    - action: action_capture_catering_selection
+    - action: action_prepare_catering
+
+# =========================================================
+# 4️⃣ MODIFY PACKAGE → PREPARE AGAIN
+# =========================================================
+- rule: Modify catering package
+  steps:
+    - intent: modify_package
+    - action: action_prepare_catering
+
+
+
+# =========================================================
+# 5️⃣ CONFIRM → COLLECT CUSTOMER DETAILS
+# =========================================================
+- rule: Collect customer details
+  steps:
+    - intent: confirm_catering_order
+    - action: catering_customer_details_form
+    - active_loop: catering_customer_details_form
+
+# =========================================================
+# 6️⃣ SUBMIT CUSTOMER DETAILS → FINALIZE ORDER
+# =========================================================
+- rule: Submit customer details
+  condition:
+    - active_loop: catering_customer_details_form
+  steps:
+    - action: catering_customer_details_form
+    - active_loop: null
+    - action: action_finalize_catering
+
+# =========================================================
+# 7️⃣ CANCEL FLOW ANYTIME
+# =========================================================
+- rule: Cancel catering flow
+  steps:
+    - intent: cancel_catering
+    - action: action_cancel_catering

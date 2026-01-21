@@ -1,0 +1,90 @@
+version: "3.1"
+
+rules:
+
+#############################################
+# 1️⃣ Show Café Menu
+#############################################
+- rule: Show café menu
+  steps:
+    - intent: browse_menu
+    - action: action_set_order_flow
+    - action: action_fetch_menu
+    - action: utter_menu_intro
+    - action: action_show_menu
+
+
+- rule: User selects cafe item
+  steps:
+    - intent: select_item
+    - action: action_capture_cafe_selection
+    - action: action_add_to_cart
+
+
+#############################################
+# 3️⃣ View Cart
+#############################################
+- rule: View cart items
+  steps:
+    - intent: view_cart
+    - action: action_show_cart
+
+
+#############################################
+# 4️⃣ Begin Checkout → CUSTOMER DETAILS FORM (ORDER)
+#############################################
+- rule: Begin checkout
+  steps:
+    - intent: checkout
+    - action: action_start_checkout
+    - action: order_customer_details_form
+    - active_loop: order_customer_details_form
+
+
+#############################################
+# 5️⃣ CUSTOMER DETAILS FORM SUBMIT → ORDER DETAILS FORM
+#############################################
+- rule: Submit order customer details
+  condition:
+    - active_loop: order_customer_details_form
+  steps:
+    - action: order_customer_details_form
+    - active_loop: null
+    - action: order_details_form
+    - active_loop: order_details_form
+
+
+#############################################
+# 6️⃣ Submit Order Details → Ask Confirmation
+#############################################
+- rule: Submit order details
+  condition:
+    - active_loop: order_details_form
+  steps:
+    - action: order_details_form
+    - active_loop: null
+    - action: action_show_cart
+    - action: utter_confirm_order
+
+
+#############################################
+# 7️⃣ User Confirms → Place Order
+#############################################
+- rule: User confirms the order
+  steps:
+    - intent: confirm_order
+    - action: action_place_order
+
+
+#############################################
+# 8️⃣ Cancel / Help
+#############################################
+- rule: User cancels checkout
+  steps:
+    - intent: cancel
+    - action: utter_cancel
+
+- rule: Help user
+  steps:
+    - intent: help
+    - action: utter_help

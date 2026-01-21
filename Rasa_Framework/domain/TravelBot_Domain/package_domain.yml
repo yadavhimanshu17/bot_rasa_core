@@ -1,0 +1,122 @@
+version: "3.1"
+
+intents:
+  - package_inquiry
+  - package_provide_destination
+  - package_select_package
+  - package_ask_details
+  - package_confirm_booking
+  - package_deny
+  - package_provide_travellers
+  - provide_customer_details
+  - package_ask_alternatives
+  - package_modify_components
+  - package_provide_dates
+  - package_fallback
+  - package_restart
+  - package_show_more
+
+entities:
+  - package_id
+  - package_name
+
+slots:
+
+  # --------------------------------------------------
+  # 📦 PACKAGE ID
+  # --------------------------------------------------
+  package_id:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  package_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  package_last_packages:
+    type: list
+    initial_value: []
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+
+  package_display_index:
+    type: float
+    initial_value: 0
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  
+
+
+  summary_price_per_person:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  summary_total_price:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+
+responses:
+
+  utter_package_no_packages:
+    - text: "😕 No packages found for this location."
+      buttons:
+        - title: "See Alternatives"
+          payload: "ALTERNATIVES"
+        - title: "Build Custom Package"
+          payload: "CUSTOM"
+
+  utter_package_list_intro:
+    - text: "🔥 Here are the best packages I found for you:"
+
+  utter_ask_package_selection:
+    - text: "📦 Which package would you like to explore?"
+
+  utter_package_booking_failed:
+    - text: "⚠️ Booking failed. Try again or choose alternatives."
+
+  utter_package_fallback:
+    - text: "😅 Sorry, I didn’t understand that."
+
+
+forms:
+  package_destination_form:
+    required_slots:
+      - destination_city
+
+  package_customer_details_form:
+    required_slots:
+      - customer_name
+      - customer_email
+      - customer_phone
+
+  package_booking_form:
+    required_slots:
+      - numeric_value
+
+
+actions:
+  - action_set_package_flow
+  - action_package_search
+  - action_package_show_details
+  - action_package_book
+  - action_package_alternatives
+  - validate_package_booking_form
+  - validate_package_destination_form
+  - validate_package_customer_details_form
+  - action_capture_package_selection
+  - action_package_show_more
+  - action_reset_package_flow
+  - action_debug_context

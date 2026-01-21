@@ -1,0 +1,139 @@
+version: "3.1"
+
+nlu:
+
+# -----------------------------
+# INTENT: Ask for insurance
+# -----------------------------
+- intent: ask_insurance
+  examples: |
+    - Do you have insurance?
+    - Can I get insurance?
+    - Add travel insurance
+    - I want insurance
+    - I need insurance
+    - Show insurance options
+    - What insurance can I take?
+
+# -----------------------------
+# INTENT: Select insurance plan
+# -----------------------------
+- intent: choose_insurance_plan
+  examples: |
+    - PLAN INS_PKG_001
+    - PLAN INS_PKG_002
+    - INSURANCE Basic
+    - INSURANCE Premium
+    - I want Basic insurance
+    - Choose Premium insurance
+    - Select Basic
+    - Take Premium
+    - Basic plan
+    - Premium plan
+
+# -----------------------------
+# INTENT: Provide traveler age
+# -----------------------------
+- intent: provide_traveler_age
+  examples: |
+    - my age is [32](number_value)
+    - I am [28](number_value) years old
+    - age is [45](number_value)
+    - traveler age [33](number_value)
+    - I am [72](number_value)
+    - I’m [65](number_value)
+
+# -----------------------------
+# INTENT: Provide medical conditions
+# -----------------------------
+- intent: provide_conditions
+  examples: |
+    - I have asthma
+    - I have diabetes
+    - My condition is hypertension
+    - Conditions are asthma
+    - I suffer from bronchitis
+    - I have thyroid
+    - heart condition
+
+# -----------------------------
+# INTENT: No medical conditions
+# -----------------------------
+- intent: no_medical_conditions
+  examples: |
+    - I don’t have any conditions
+    - No medical issues
+    - I am healthy
+    - No pre-existing conditions
+    - None
+    - No health problems
+
+# -----------------------------
+# INTENT: Accept waiver
+# -----------------------------
+- intent: accept_waiver
+  examples: |
+    - Yes add waiver
+    - I want the waiver
+    - Add waiver for my policy
+    - I will take waiver
+
+# -----------------------------
+# INTENT: Reject waiver
+# -----------------------------
+- intent: reject_waiver
+  examples: |
+    - No waiver
+    - I don’t want waiver
+    - Skip waiver
+    - Without waiver
+
+# -----------------------------
+# INTENT: Accept special plan
+# -----------------------------
+- intent: accept_special_plan
+  examples: |
+    - Yes upgrade plan
+    - I want the special plan
+    - Add the upgraded plan
+    - I will take special plan
+
+# -----------------------------
+# INTENT: Reject special plan
+# -----------------------------
+- intent: reject_special_plan
+  examples: |
+    - No upgrade
+    - I don’t want special plan
+    - Skip special plan
+    - Keep basic plan
+
+# -----------------------------
+# INTENT: Confirm insurance
+# -----------------------------
+- intent: confirm_insurance_purchase
+  examples: |
+    - Confirm insurance
+    - Finalize insurance
+    - Complete my insurance
+    - Let's finish the insurance purchase
+
+# -----------------------------
+# INTENT: Decline insurance
+# -----------------------------
+- intent: decline_insurance
+  examples: |
+    - No thanks
+    - no thanks
+    - no
+    - No insurance
+    - Skip insurance
+    - I don't need insurance
+    - Continue without insurance
+
+
+- synonym: age
+  examples: |
+    - years
+    - yrs
+    - y/o

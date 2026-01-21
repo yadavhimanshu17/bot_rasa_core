@@ -1,0 +1,84 @@
+version: "3.1"
+
+nlu:
+
+# ========================
+# START CATERING
+# ========================
+- intent: catering_inquiry
+  examples: |
+    - I want catering service
+    - need catering
+    - book catering
+    - catering for event
+    - food for my party
+    - arrange catering
+
+# ========================
+# SELECT PACKAGE
+# ========================
+- intent: select_catering_package
+  examples: |
+    - SELECT CAT001
+    - SELECT CAT002
+    - SELECT CAT003
+    - choose CAT001
+    - pick CAT005
+
+# ========================
+# MODIFY / CUSTOMIZE
+# ========================
+- intent: modify_package
+  examples: |
+    - change menu
+    - modify package
+    - customize food
+    - add more items
+    - remove starters
+
+# ========================
+# CONFIRM ORDER
+# ========================
+- intent: confirm_catering_order
+  examples: |
+    - confirm catering
+    - place order
+    - book this catering
+    - finalize this
+
+# ========================
+# CANCEL FLOW
+# ========================
+- intent: cancel_catering
+  examples: |
+    - cancel catering
+    - stop catering
+    - abort order
+
+
+# ========================
+# 🧩 UNHAPPY FLOW – CUSTOM BUILD
+# ========================
+- intent: build_custom_package
+  examples: |
+    - build custom package
+    - make my own package
+    - create custom catering
+    - special catering request
+    - I want a custom menu
+
+# =========================
+# ⏰ CATERING DELIVERY TIME
+# =========================
+- intent: provide_delivery_time
+  examples: |
+    - delivery at [7 pm](delivery_time)
+    - delivery at [7:00 pm](delivery_time)
+    - delivery at [19:00](delivery_time)
+    - delivery at [18:30](delivery_time)
+    - deliver at [8 pm](delivery_time)
+    - delivery around [6:45 pm](delivery_time)
+    - please deliver at [20:00](delivery_time)
+    - set delivery time to [5 pm](delivery_time)
+    - I want delivery at [7:30 pm](delivery_time)
+    - schedule delivery for [6 pm](delivery_time)

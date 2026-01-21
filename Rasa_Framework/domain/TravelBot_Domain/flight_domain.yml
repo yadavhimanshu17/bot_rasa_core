@@ -1,0 +1,214 @@
+version: "3.1"
+
+intents:
+  - flight_search
+  - continue_search
+  - provide_flight_details
+  - provide_traveler_info
+  - confirm_booking
+  - flight_show_more
+  - deny_alternative_date
+  - try_nearby_airport
+  - try_nearby_destination
+  - try_another_payment
+  - select_flight
+  
+entities:
+  - country
+  - travel_class
+  - selected_flight_id
+  - selected_flight_data
+  - expected_price
+  - proceed_price_change
+  - traveler_passport
+  - flight_number
+
+slots:
+
+  
+  travel_class:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: travel_class
+      - type: from_text
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: travel_class
+
+  selected_flight_id:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: selected_flight_id
+  
+  selected_flight_data:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: selected_flight_data
+
+
+  flight_number:
+    type: text
+    influence_conversation: false
+    mappings: []
+
+  alternatives:
+    type: list
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  flight_page:
+    type: float
+    influence_conversation: true
+    initial_value: 1
+    mappings:
+      - type: custom
+  
+  flight_last_flights:
+    type: list
+    initial_value: []
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  flight_display_index:
+    type: float
+    initial_value: 0
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+
+  expected_price:
+    type: float
+    mappings:
+      - type: from_entity
+        entity: expected_price
+
+  proceed_price_change:
+    type: bool
+    mappings:
+      - type: from_entity
+        entity: proceed_price_change
+
+  
+  traveler_passport:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: flight_customer_details_form
+            requested_slot: traveler_passport
+
+  ticket_number:
+      type: text
+      influence_conversation: false
+      mappings:
+        - type: custom
+
+forms:
+  flight_search_form:
+    required_slots:
+      - source_city
+      - destination_city
+      - start_date
+      - end_date
+      - numeric_value
+      - travel_class
+
+  flight_customer_details_form:
+    required_slots:
+      - customer_name
+      - traveler_passport
+      - customer_email
+      - customer_phone
+
+responses:
+
+  
+  
+  utter_ask_travel_class:
+    - text: "Which class would you prefer?"
+      buttons:
+        - title: "Economy"
+          payload: "economy"
+        - title: "Premium"
+          payload: "premium"
+        - title: "Business"
+          payload: "business"
+
+  
+  utter_ask_traveler_passport:
+    - text: "Kindly provide the passport number."
+
+  
+  utter_flight_search_summary:
+    - text: |
+        ✈️ **Confirm your flight search details**
+
+        • **From:** {source_city}  
+        • **To:** {destination_city}  
+        • **Departure:** {start_date}  
+        • **Return:** {end_date}  
+        • **Travelers:** {numeric_value}  
+        • **Class:** {travel_class}
+
+        Should I search flights now?
+      buttons:
+        - title: "Search flights"
+          payload: "/continue_search"
+        - title: "Change date"
+          payload: "/deny_alternative_date"
+        - title: "Change origin"
+          payload: "/try_nearby_airport"
+        - title: "Change destination"
+          payload: "/try_nearby_destination"
+
+  utter_no_flights_found:
+    - text: |
+        😔 No flights found for this date/route.
+        Try one of the below:
+      buttons:
+        - title: "Different dates"
+          payload: "/deny_alternative_date"
+        - title: "Nearby airports"
+          payload: "/try_nearby_airport"
+        - title: "Different destination"
+          payload: "/try_nearby_destination"
+
+  utter_no_more_flights:
+    - text: |
+        📌 You've seen all available flights for this route.
+      buttons:
+        - title: "Try different dates"
+          payload: "/deny_alternative_date"
+        - title: "Nearby airports"
+          payload: "/try_nearby_airport"
+        - title: "Different destination"
+          payload: "/try_nearby_destination"
+
+  
+actions:
+  # Core business actions
+  - action_search_flights
+  - action_set_flight_flow
+  - action_create_flight_booking
+  - action_show_more_flights
+  
+  # Slot modification
+  - action_modify_destination_city
+  - action_modify_source_city
+  - action_modify_departure_date
+  - action_store_selected_flight
+
+  # Validation
+  - validate_flight_search_form
+  - validate_flight_customer_details_form
+  
+
+
+  

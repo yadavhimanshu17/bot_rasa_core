@@ -1,0 +1,314 @@
+version: "3.1"
+
+intents:
+  - affirm
+  - deny
+  - contact_support
+  - greet
+  - goodbye
+  - hard_reset
+  
+
+entities:
+  - service_type
+  - plan_name
+  - name
+  - phone
+  - email
+  - start_date
+  - end_date
+  - city
+  - number_value
+
+slots:
+
+  # --------------------------------------------------
+  # FLOW CONTROLLER
+  # --------------------------------------------------
+  active_flow:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+  
+  source_city:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: source_city
+
+
+  destination_city:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: destination_city
+
+      - type: from_text
+        entity: city
+        conditions:
+          - active_loop: hotel_search_form
+            requested_slot: destination_city
+
+      - type: from_text
+        entity: city
+        conditions:
+          - active_loop: package_destination_form
+            requested_slot: destination_city
+
+      - type: from_text
+        entity: city
+        conditions:
+          - active_loop: visa_form
+            requested_slot: destination_city
+
+  start_date:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: start_date
+      - type: from_text
+        conditions:
+          - active_loop: hotel_search_form
+            requested_slot: start_date
+      # 🍽️ CATERING  ← ADD THIS
+      - type: from_text
+        conditions:
+          - active_loop: catering_details_form
+            requested_slot: start_date
+
+  end_date:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: end_date
+      - type: from_text
+        conditions:
+          - active_loop: hotel_search_form
+            requested_slot: end_date
+
+
+  numeric_value:
+    type: float
+    influence_conversation: true
+    mappings:
+      # ✈️ FLIGHT
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: flight_search_form
+            requested_slot: numeric_value
+
+      # 🏨 HOTEL
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: hotel_search_form
+            requested_slot: numeric_value
+
+      # 📦 PACKAGE
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: package_booking_form
+            requested_slot: numeric_value
+
+      # 🍽️ TABLE
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: table_details_form
+            requested_slot: numeric_value
+
+      # 🛡️ INSURANCE
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: insurance_age_form
+            requested_slot: numeric_value
+      
+      # 🥗 CATERING
+      - type: from_entity
+        entity: number_value
+        conditions:
+          - active_loop: catering_details_form
+            requested_slot: numeric_value
+
+  # --------------------------------------------------
+  # CUSTOMER DETAILS (UNCHANGED)
+  # --------------------------------------------------
+  customer_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: order_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: flight_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: package_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: catering_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: hotel_customer_details_form
+            requested_slot: customer_name
+      - type: from_text
+        conditions:
+          - active_loop: visa_customer_details_form
+            requested_slot: customer_name
+          
+
+
+  customer_phone:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: order_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: flight_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: package_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: catering_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: hotel_customer_details_form
+            requested_slot: customer_phone
+      - type: from_text
+        conditions:
+          - active_loop: visa_customer_details_form
+            requested_slot: customer_phone
+
+
+  customer_email:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: order_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: flight_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: package_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: catering_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: hotel_customer_details_form
+            requested_slot: customer_email
+      - type: from_text
+        conditions:
+          - active_loop: visa_customer_details_form
+            requested_slot: customer_email
+
+  # --------------------------------------------------
+  # META / SYSTEM
+  # --------------------------------------------------
+
+  client_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  generic_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+  channel:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  
+  booking_id:
+    type: text
+    mappings:
+      - type: custom
+
+  booking_status:
+    type: text
+    mappings:
+      - type: custom
+      
+
+responses:
+  utter_greet:
+    - text: "Hello! How can I help you today?"
+
+  utter_goodbye:
+    - text: "Goodbye! Have a great day!"
+
+  utter_default:
+    - text: "Sorry, I didn't understand that. Can you rephrase?"
+
+  
+actions:
+  - action_session_start
+  
+  # global ask_actions
+  # - action_init_client
+  - action_ask_source_city
+  - action_ask_destination_city
+  - action_ask_start_date
+  - action_ask_end_date
+  - action_ask_numeric_value
+  - action_ask_customer_name
+  - action_ask_customer_email
+  - action_ask_customer_phone
+  
+  # Hard Reset
+  - action_hard_reset

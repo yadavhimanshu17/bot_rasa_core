@@ -1,0 +1,57 @@
+version: "3.1"
+
+intents:
+  - start_application_status
+  - provide_application_id
+  - cancel_application_status
+
+entities:
+  - application_id
+
+slots:
+  application_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        intent: provide_application_id
+
+forms:
+  application_status_form:
+    required_slots:
+      - application_id
+
+responses:
+
+  utter_ask_application_id:
+    - text: |
+        Sure 👍  
+        Please enter your **Application ID** to check the status.
+
+  utter_application_not_found:
+    - text: |
+        ❌ Sorry, we could not find any application with this ID.
+
+        Please check the Application ID and try again.
+
+  utter_cancel_application_status:
+    - text: |
+        Okay 👍  
+        I’ve cancelled the application status check.
+
+  utter_application_complete:
+    - text: |
+        🎉 Your application is **COMPLETE**.
+
+  utter_application_in_review:
+    - text: |
+        ⏳ Your application is currently **IN REVIEW**.
+
+  utter_application_incomplete:
+    - text: |
+        ⚠️ Your application is **INCOMPLETE**.
+
+actions:
+  - action_set_application_status_flow
+  - action_fetch_application_status
+  - validate_application_status_form

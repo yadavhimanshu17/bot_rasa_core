@@ -1,0 +1,101 @@
+version: "3.1"
+
+rules:
+
+# ---------------------------------------------------------
+# 1) START PACKAGE FLOW → ACTIVATE DESTINATION FORM
+# ---------------------------------------------------------
+- rule: package_inquiry_start
+  steps:
+    - intent: package_inquiry
+    - action: action_set_package_flow
+    - action: package_destination_form
+    - active_loop: package_destination_form
+
+
+# ---------------------------------------------------------
+# 2) SUBMIT DESTINATION FORM → SEARCH PACKAGES
+# ---------------------------------------------------------
+- rule: submit_package_destination_form
+  condition:
+    - active_loop: package_destination_form
+  steps:
+    - action: package_destination_form
+    - active_loop: null
+    - action: action_package_search
+
+
+# ---------------------------------------------------------
+# 3) USER SELECTS / ASKS DETAILS → SHOW DETAILS
+# ---------------------------------------------------------
+- rule: package_user_asks_details
+  steps:
+    - intent: package_ask_details
+    - action: action_package_show_details
+
+
+# ---------------------------------------------------------
+# 4) CONFIRM BOOKING → START BOOKING FORM
+# ---------------------------------------------------------
+- rule: activate_package_customer_details_form
+  steps:
+    - intent: package_confirm_booking
+    - action: package_customer_details_form
+    - active_loop: package_customer_details_form
+
+
+# ---------------------------------------------------------
+# 5) SUBMIT BOOKING FORM → FINAL BOOKING
+# ---------------------------------------------------------
+- rule: submit_package_customer_details_form
+  condition:
+    - active_loop: package_customer_details_form
+  steps:
+    - action: package_customer_details_form
+    - active_loop: null
+    - action: action_package_book
+
+
+# ---------------------------------------------------------
+# 6) ASK ALTERNATIVES
+# ---------------------------------------------------------
+- rule: package_suggest_alternatives
+  steps:
+    - intent: package_ask_alternatives
+    - action: action_package_alternatives
+
+
+# ---------------------------------------------------------
+# 7) DENY → SHOW ALTERNATIVES
+# ---------------------------------------------------------
+- rule: package_deny_suggest_alternatives
+  steps:
+    - intent: package_deny
+    - action: action_package_alternatives
+
+
+# ---------------------------------------------------------
+# 8) FALLBACK
+# ---------------------------------------------------------
+- rule: package_fallback_rule
+  steps:
+    - intent: package_fallback
+    - action: utter_package_fallback
+
+
+# ---------------------------------------------------------
+# 9) SHOW MORE OPTIONS (GENERIC FOR ALL FLOWS)
+# ---------------------------------------------------------
+- rule: show more options
+  steps:
+    - intent: package_show_more
+    - action: action_package_show_more
+
+
+- rule: restart package after booking
+  steps:
+    - intent: package_restart
+    - action: action_reset_package_flow
+    - action: action_set_package_flow
+    - action: package_destination_form
+    - active_loop: package_destination_form

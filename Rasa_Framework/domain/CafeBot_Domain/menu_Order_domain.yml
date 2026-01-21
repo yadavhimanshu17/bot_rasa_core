@@ -1,0 +1,146 @@
+version: "3.1"
+
+intents:
+  - browse_menu
+  - select_item
+  - view_cart
+  - checkout
+  - confirm_order
+  - help
+  - cancel
+  - provide_customization
+  - provide_pickup
+  # - provide_quantity
+  - modify_cart
+
+entities:
+  - item_id
+  - item_name
+  - quantity
+  - pickup_or_dinein
+  - notes
+
+slots:
+
+  menu_snapshot:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  cart_items:
+    type: list
+    initial_value: []
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  item_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: item_id
+
+  item_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: item_name
+
+  quantity:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: quantity
+
+  pickup_or_dinein:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: pickup_or_dinein
+      
+  subtotal:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  total:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  order_notes:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+  item_price:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+
+  
+  
+  order_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+forms:
+  order_customer_details_form:
+    required_slots:
+      - customer_name
+      - customer_phone
+      - customer_email
+
+  order_details_form:
+    required_slots:
+      - pickup_or_dinein
+
+responses:
+  utter_menu_intro:
+    - text: "Here’s our café menu! What would you like to try?"
+
+  utter_ask_pickup_or_dinein:
+    - text: "Would you like pickup or dine-in?"
+
+  utter_confirm_order:
+    - text: |
+        🛒 Please review your cart above.
+        Do you want to place this order?
+      buttons:
+        - title: "✅ Confirm Order"
+          payload: "/confirm_order"
+        - title: "❌ Cancel Order"
+          payload: "/cancel"
+
+  utter_help:
+    - text: |
+        I can show the menu, add items, view your cart, or place your order.
+        Try saying: *show menu*
+
+  utter_cancel:
+    - text: "Okay, canceled! Let me know if you need anything else."
+
+actions:
+  - action_set_order_flow
+  - action_fetch_menu
+  - action_show_menu
+  - action_add_to_cart
+  - action_show_cart
+  - action_start_checkout
+  - action_capture_cafe_selection
+  - action_place_order
+  - validate_pickup_or_dinein_details_form
+  - validate_order_customer_details_form
+  

@@ -1,0 +1,79 @@
+version: "3.1"
+
+nlu:
+
+# ---------------------
+# AFFIRM
+# ---------------------
+- intent: affirm
+  examples: |
+    - yes
+    - yeah
+    - yup
+    - sure
+    - okay
+    - ok
+    - go ahead
+    - proceed
+    - confirm
+    - yes confirm
+    - book it
+    - continue
+
+# ---------------------
+# DENY
+# ---------------------
+- intent: deny
+  examples: |
+    - no
+    - nope
+    - not really
+    - I don't want that
+    - don't
+    - stop that
+    - not now
+
+# ---------------------
+# CONTACT SUPPORT
+# ---------------------
+- intent: contact_support
+  examples: |
+    - I need help
+    - contact support
+    - talk to support
+    - connect me to support team
+    - support please
+    - help me with this
+    - I need assistance
+
+# ---------------------
+# GREET
+# ---------------------
+- intent: greet
+  examples: |
+    - hello
+    - hey
+    - hi
+    - good morning
+    - good evening
+    - hi there
+
+# ---------------------
+# GOODBYE
+# ---------------------
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you
+    - talk later
+    - take care
+    - see you soon
+
+
+- intent: hard_reset
+  examples: |
+    - reset
+    - new chat
+    - start again
+    - clear conversation

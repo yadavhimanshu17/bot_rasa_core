@@ -1,0 +1,138 @@
+version: "3.1"
+
+intents:
+  - table_start
+  - inform
+  - table_confirm
+  - table_cancel
+  - select_table_option
+  
+entities:
+  - reservation_date
+  - preferred_time
+  - smoking_allowed
+  - occasion_type
+  - selected_table_option
+
+slots:
+
+  reservation_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  available_table_list:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  
+  reservation_date:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_details_form
+            requested_slot: reservation_date
+
+  preferred_time:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_details_form
+            requested_slot: preferred_time
+
+  smoking_allowed:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_details_form
+            requested_slot: smoking_allowed
+
+  occasion_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: table_details_form
+            requested_slot: occasion_type
+
+  selected_table_option:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        
+
+  table_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  seating_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  table_capacity:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  
+forms:
+  table_details_form:
+    required_slots:
+      - numeric_value
+      - reservation_date
+      - preferred_time
+      - smoking_allowed
+      - occasion_type
+  
+  table_customer_details_form:
+    required_slots:
+      - customer_name
+      - customer_phone
+      - customer_email
+
+
+responses:
+  
+  utter_ask_reservation_date:
+    - text: "For which date would you like to reserve the table?"
+
+  utter_ask_preferred_time:
+    - text: "What time do you prefer?"
+
+  utter_ask_smoking_allowed:
+    - text: "Do you prefer smoking or non-smoking seating?"
+
+  utter_ask_occasion_type:
+    - text: "Is this for any special occasion?"
+
+  
+  utter_cancelled:
+    - text: "Okay, the table reservation has been cancelled."
+  
+  
+actions:
+  - action_set_table_flow
+  - action_check_table_availability
+  - action_select_table_option
+  - action_prepare_table_reservation
+  - action_cancel_table
+  - action_capture_table_selection
+  - validate_table_booking_form
+  - validate_table_customer_details_form
+  

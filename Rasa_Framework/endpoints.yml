@@ -1,0 +1,12 @@
+action_endpoint:
+  url: "http://localhost:5055/webhook"
+
+
+# tracker_store:
+#   type: redis
+#   url: localhost
+#   port: 6379
+#   password: "meraStrongPassword123!"
+#   db: 0
+  
+session_expiration_time: 1800

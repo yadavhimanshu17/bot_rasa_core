@@ -1,0 +1,153 @@
+version: "3.1"
+
+nlu:
+
+# ----------------------------
+# 1) ENTRY & NAVIGATION
+# ----------------------------
+- intent: package_inquiry
+  examples: |
+    - I want a holiday package
+    - show me package deals
+    - package inquiry
+    - I'm looking for package bundles
+    - Do you have any package deals?
+    - mujhe package chahiye
+    - package options batao
+    - any travel packages available?
+
+- intent: package_provide_destination
+  examples: |
+    - [Bali](city)  
+    - I'm interested in [Maldives](city)
+    - [Dubai](city) please
+    - Let's look at [Goa](city)
+    - [Singapore](city) ke liye koi package hai?
+    - I want packages for [Thailand](country)
+    - I'm thinking about [Bali](city) or [Lombok](city)
+    - [Jakarta](city) in [Indonesia](country)
+    - [AtlantisCity](city)
+    - I want to go to [India](country)
+    - Book a package for [Thailand](country)
+
+# ----------------------------
+# 2) PACKAGE SELECTION (BUTTON TEXT)
+# ----------------------------
+- intent: package_ask_details
+  examples: |
+    - DETAILS PKG_001
+    - DETAILS PKG_002
+    - details PKG_003
+    - show me details
+    - Tell me the itinerary
+    - more details about this package
+    - I want the day by day plan
+    - what does this include
+    - give me full info
+
+- intent: package_confirm_booking
+  examples: |
+    - BOOK PKG_008
+    - BOOK PKG_001
+    - BOOK PKG_002
+    - Book Singapore Family Bundle
+    - Book Bali Bliss Package
+    - book this
+    - confirm booking
+    - yes book
+
+
+- intent: package_select_package
+  examples: |
+    - I'll take this package
+    - I want this
+    - select this one
+    - choose this package
+    - pick this
+    - I'll go with this
+    - this one
+
+# ----------------------------
+# 3) BOOKING FORM / TRAVELLERS
+# ----------------------------
+- intent: package_provide_travellers
+  examples: |
+    - We are [2](number_value) travellers
+    - travellers [3](number_value)
+    - it's for [1](number_value)
+    - people [4](number_value)
+    - party of [5](number_value)
+    - adults [2](number_value)
+
+- intent: provide_customer_details
+  examples: |
+    - My name is [Amit Verma](name)
+    - Email is [amit@example.com](email)
+    - Phone number [9876543210](phone)
+    - My contact [amit@company.com](email) and [9876543210](phone)
+
+- intent: package_ask_alternatives
+  examples: |
+    - alternatives
+    - show alternatives
+    - see alternatives
+    - other packages
+    - show me other packages
+    - different packages
+    - more package options
+
+
+# ----------------------------
+# 4) ALTERNATIVES / CUSTOM
+# ----------------------------
+- intent: package_ask_details
+  examples: |
+    - DETAILS PKG_008
+    - DETAILS PKG_001
+    - View Singapore Family Bundle
+    - View Bali Bliss Package
+    - show details
+
+
+- intent: package_modify_components
+  examples: |
+    - CUSTOM
+    - custom
+    - build custom package
+    - change hotel to a 5 star
+    - remove spa
+    - add airport transfers
+    - I want flights included
+    - change dates to next month
+
+# ----------------------------
+# 5) DENY / FALLBACK
+# ----------------------------
+- intent: package_deny
+  examples: |
+    - no
+    - not now
+    - show me others
+    - cancel
+    - I don't want that
+
+- intent: package_fallback
+  examples: |
+    - Hmm?
+    - Sorry, I didn't get that
+    - can you repeat?
+
+
+- intent: package_show_more
+  examples: |
+    - show more packages
+    - more packages
+    - show next packages
+    - see more packages
+
+- intent: package_restart
+  examples: |
+    - book another package
+    - start new package booking
+    - another package
+    - search new package

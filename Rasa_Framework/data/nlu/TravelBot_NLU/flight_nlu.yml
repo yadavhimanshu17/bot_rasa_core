@@ -1,0 +1,271 @@
+version: "3.1"
+
+nlu:
+
+# ----------------------------------------------------
+# SEARCH FLIGHT
+# ----------------------------------------------------
+- intent: flight_search
+  examples: |
+    - I need to book a flight
+    - I want to book a flight
+    - Can you find flights?
+    - Help me book a flight
+    - I want to fly from [Mumbai](city) to [London](city)
+    - Book a flight from [Delhi](city) to [Dubai](city)
+    - Show me flights from [New York](city) to [Paris](city)
+    - Flying from [Nagpur](city) tomorrow
+    - My start city is [Nagpur](city)
+    - I will fly from [Nagpur](city) to [Delhi](city)
+    - Book from [Nagpur](city) to [Mumbai](city)
+    - I want flights from [Nagpur](city)
+    - Book a flight from [Dubai](city) to [Delhi](city)
+    - My origin is [Hyderabad](city)
+    - Need flights from [India](country) to [UAE](country)
+    - I want to fly from [ngp](city) to [dux](city)
+    - Flights from [ngp](city)
+    - Book from [mum](city) to [del](city)
+    - I am flying from [blr](city) to [kol](city)
+
+
+# ----------------------------------------------------
+# CONTINUE SEARCH
+# ----------------------------------------------------
+- intent: continue_search
+  examples: |
+    - continue
+    - search flights now
+    - proceed
+
+
+# ----------------------------------------------------
+# PROVIDE FLIGHT DETAILS
+# ----------------------------------------------------
+- intent: provide_flight_details
+  examples: |
+    - It's for [2](number_value) passengers
+    - we are [3](number_value) people
+    - booking for [5](number_value)
+    - I want [business](travel_class) class
+    - [economy](travel_class)
+    - [premium](travel_class)
+    - origin is [Delhi](city)
+    - I will fly from [Mumbai](city)
+    - I want to go to [Chennai](city)
+    - new destination is [Paris](city)
+    - change destination to [Tokyo](city)
+    - fly from [Pune](city) to [Hyderabad](city)
+    - I want to fly on [2025-12-25](start_date)
+    - my travel date is [2025-12-22](start_date)
+    - the start date is [2025-12-30](start_date)
+    - book the flight for [2025-12-28](start_date)
+    - I will travel on [2025-12-27](start_date)
+    - origin is [ngp](city)
+    - destination is [dux](city)
+    - fly from [ngp](city) to [del](city)
+    - I want flights to [mum](city)
+    - new destination is [maa](city)
+    - flying from [blr](city) tomorrow
+    - my end date is [2025-12-05](end_date)
+    - I will end on [2025-12-10](end_date)
+    - coming back on [2025-12-15](end_date)
+    - I want end date [2025-12-20](end_date)
+    - end date is [2025-12-07](end_date)
+
+
+- intent: select_flight
+  examples: |
+    - FLIGHT 1
+    - FLIGHT 2
+    - FLIGHT 3
+
+
+# ----------------------------------------------------
+# CONFIRM BOOKING
+# ----------------------------------------------------
+- intent: confirm_booking
+  examples: |
+    - confirm flight booking
+    - confirm ticket
+    - book this flight
+    - lock this fare
+    - i want this flight
+    - yes confirm this flight
+    - ticket confirm kar do
+
+
+# ----------------------------------------------------
+# MORE OPTIONS
+# ----------------------------------------------------
+- intent: flight_show_more
+  examples: |
+    - show more flights
+    - more flights
+    - next flights
+    - show next flights
+    - show remaining flights
+    - show additional flights
+    - show other flights
+    - more flight options
+    - next flight options
+    - show next available flights
+
+
+# ----------------------------------------------------
+# TRAVELER INFO
+# ----------------------------------------------------
+- intent: provide_traveler_info
+  examples: |
+    - My passport number is [X1234567](traveler_passport)
+    - Passport is [Z9876543](traveler_passport)
+    - Traveler passport number [M9988776](traveler_passport)
+    - My name is [John Doe](name)
+    - I'm [Rahul Sharma](name)
+    - Email is [john@example.com](email)
+    - My email address is [sample@gmail.com](email)
+    - Phone number is [9876543210](phone)
+    - Contact me at [9123456789](phone)
+    - My details are [Amit](name), [amit@gmail.com](email), [9999999999](phone)
+
+    
+
+# ----------------------------------------------------
+# PAYMENT & ALTERNATIVES
+# ----------------------------------------------------
+- intent: try_another_payment
+  examples: |
+    - try another card
+    - try again
+    - retry payment
+    - use a different card
+
+- intent: deny_alternative_date
+  examples: |
+    - search different dates
+    - show me different dates
+    - try another date
+    - I want to change the date
+
+- intent: try_nearby_airport
+  examples: |
+    - try nearby airports
+    - search nearby airports
+    - show nearby airport flights
+
+- intent: try_nearby_destination
+  examples: |
+    - try different destination
+    - change destination
+
+
+
+
+# ----------------------------------------------------
+# LOOKUP LISTS
+# ----------------------------------------------------
+- lookup: travel_class
+  examples: |
+    - economy
+    - business
+    - premium
+
+- lookup: city
+  examples: |
+    - Mumbai
+    - Delhi
+    - Dubai
+    - Goa
+    - Bangkok
+    - London
+    - New York
+    - Singapore
+    - Pune
+    - Hyderabad
+    - Sydney
+    - Tokyo
+    - Paris
+    - Nagpur
+    - Chennai
+    - Bengaluru
+    - ngp
+    - dux
+    - mum
+    - del
+    - blr
+    - maa
+    - kol
+    - pnq
+    - hyd
+
+- lookup: country
+  examples: |
+    - India
+    - UAE
+    - United States
+    - United Kingdom
+    - Singapore
+    - France
+    - Japan
+    - Australia
+
+
+
+
+# ----------------------------------------------------
+# AIRPORT CODE SYNONYMS (PRO LEVEL)
+# ----------------------------------------------------
+entity_synonyms:
+
+  - value: "NGP"
+    synonyms:
+      - nagpur
+      - nagpore
+      - ngp
+
+  - value: "MUM"
+    synonyms:
+      - mumbai
+      - bombay
+      - bom
+      - mum
+
+  - value: "DEL"
+    synonyms:
+      - delhi
+      - new delhi
+      - del
+
+  - value: "DUX"
+    synonyms:
+      - dubai
+      - dxb
+      - dux
+
+  - value: "BLR"
+    synonyms:
+      - bengaluru
+      - bangalore
+      - blr
+
+  - value: "KOL"
+    synonyms:
+      - kolkata
+      - calcutta
+      - kol
+
+  - value: "PNQ"
+    synonyms:
+      - pune
+      - pnq
+
+  - value: "HYD"
+    synonyms:
+      - hyderabad
+      - hyd
+
+  - value: "MAA"
+    synonyms:
+      - chennai
+      - madras
+      - maa
+      

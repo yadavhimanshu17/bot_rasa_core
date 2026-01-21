@@ -1,0 +1,31 @@
+version: "3.1"
+
+nlu:
+
+# ----------------------------------------------------
+# 1. User wants to check flight alerts
+# ----------------------------------------------------
+- intent: check_flight_alerts
+  examples: |
+    - I want to check my flight status
+    - Check my flight alerts
+    - Any updates on my flight?
+    - Is my flight on time?
+    - Show my flight alert
+    - Do I have any flight issues?
+    - Can you check if my flight is delayed?
+    - Check my booking status
+    - Flight update please
+    - Need travel alerts
+
+# ----------------------------------------------------
+# 2. User provides PNR (ONLY IDENTIFIER)
+# ----------------------------------------------------
+- intent: provide_pnr
+  examples: |
+    - My PNR is [F4LOYD](pnr)
+    - Check PNR [319VT0](pnr)
+    - PNR: [S7CY9F](pnr)
+    - Use PNR [TSYQGZ](pnr)
+    - [AI351X](pnr)
+    - Here is my PNR [9N4VU7](pnr)

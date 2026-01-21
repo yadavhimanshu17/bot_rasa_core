@@ -1,0 +1,63 @@
+version: "3.1"
+
+rules:
+
+# -------------------------------
+# Start Visa Form
+# -------------------------------
+- rule: Start visa form
+  steps:
+    - intent: visa_inquiry
+    - action: action_set_visa_flow
+    - action: visa_form
+    - active_loop: visa_form
+
+# -------------------------------
+# Submit Visa Form → Check Visa
+# -------------------------------
+- rule: Submit visa form
+  condition:
+    - active_loop: visa_form
+  steps:
+    - action: visa_form
+    - active_loop: null
+    - action: action_check_visa
+
+# -------------------------------
+# User wants assistance
+# -------------------------------
+- rule: User wants visa assistance
+  condition:
+    - active_loop: null
+  steps:
+    - intent: visa_assistance_yes
+    - action: utter_ask_visa_assistance
+
+- rule: Capture service then start details form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: select_visa_service
+    - action: action_capture_visa_service
+    - action: visa_customer_details_form
+    - active_loop: visa_customer_details_form
+
+
+# -------------------------------
+# Submit Customer Details → Create Ticket
+# -------------------------------
+- rule: Submit visa customer details
+  condition:
+    - active_loop: visa_customer_details_form
+  steps:
+    - action: visa_customer_details_form
+    - active_loop: null
+    - action: action_create_visa_assistance_log
+    
+# -------------------------------
+# User declines assistance
+# -------------------------------
+- rule: User declines assistance
+  steps:
+    - intent: deny
+    - action: utter_visa_assistance_declined

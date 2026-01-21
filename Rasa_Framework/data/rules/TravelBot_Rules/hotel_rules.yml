@@ -1,0 +1,128 @@
+version: "3.1"
+
+rules:
+
+# ---------------------------
+# ACTIVATE HOTEL SEARCH FORM
+# ---------------------------
+- rule: Activate hotel search form
+  steps:
+    - intent: hotel_request
+    - action: action_set_hotel_flow
+    - action: hotel_search_form
+    - active_loop: hotel_search_form
+
+# ---------------------------
+# SUBMIT HOTEL SEARCH FORM
+# ---------------------------
+- rule: Submit hotel search form
+  condition:
+    - active_loop: hotel_search_form
+    - slot_was_set:
+        - active_flow: "hotel"
+  steps:
+    - action: hotel_search_form
+    - active_loop: null
+    - action: action_search_hotels
+
+# ---------------------------
+# SHOW MORE HOTELS
+# ---------------------------
+- rule: Show more hotel options
+  steps:
+    - intent: hotel_show_more
+    - action: action_show_more_hotels
+
+# ---------------------------
+# HANDLE NO MORE OPTIONS
+# ---------------------------
+- rule: Handle no more hotel options
+  steps:
+    - intent: no_more_options
+    - action: action_next_step_after_no_more_options
+
+# ---------------------------
+# USER CHOOSES WHAT TO CHANGE
+# ---------------------------
+- rule: Handle change search flow
+  steps:
+    - intent: change_search
+    - action: action_handle_change_search
+
+- rule: Restart hotel form after change search
+  steps:
+    - action: action_handle_change_search
+    - action: hotel_search_form
+    - active_loop: hotel_search_form
+
+
+# ---------------------------
+# VALIDATION FOR FORM SLOTS
+# ---------------------------
+- rule: Provide city during hotel form
+  condition:
+    - active_loop: hotel_search_form
+    - slot_was_set:
+        - requested_slot: destination_city
+  steps:
+    - intent: provide_city
+    - action: hotel_search_form
+
+- rule: Provide dates during hotel form
+  condition:
+    - active_loop: hotel_search_form
+  steps:
+    - intent: provide_dates
+    - action: hotel_search_form
+
+- rule: Provide guests during hotel form
+  condition:
+    - active_loop: hotel_search_form
+    - slot_was_set:
+        - requested_slot: numeric_value
+  steps:
+    - intent: provide_guests
+    - action: hotel_search_form
+
+
+# ---------------------------------------------------------
+# USER SELECTS A HOTEL
+# ---------------------------------------------------------
+- rule: User selects hotel
+  steps:
+    - intent: select_hotel
+    - action: action_select_hotel
+
+# ---------------------------------------------------------
+# USER SELECTS A ROOM
+# ---------------------------------------------------------
+- rule: User selects room type
+  steps:
+    - intent: select_room
+    - action: action_select_room
+    - action: action_prepare_booking_summary
+
+- rule: Start hotel customer details
+  steps:
+    - intent: confirm_hotel_booking
+    - action: hotel_customer_details_form
+    - active_loop: hotel_customer_details_form
+
+- rule: Submit hotel customer details
+  condition:
+    - active_loop: hotel_customer_details_form
+  steps:
+    - action: hotel_customer_details_form
+    - active_loop: null
+    - action: action_confirm_hotel_booking
+
+
+# ---------------------------------------------------------
+# USER CANCELS BOOKING
+# ---------------------------------------------------------
+- rule: Cancel hotel booking
+  steps:
+    - intent: cancel_hotel_booking
+    - action: action_cancel_hotel_booking
+
+

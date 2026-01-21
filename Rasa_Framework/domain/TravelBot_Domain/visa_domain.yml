@@ -1,0 +1,137 @@
+version: "3.1"
+
+intents:
+  - visa_inquiry
+  - provide_nationality
+  - provide_destination
+  - visa_assistance_yes
+  - select_visa_service
+  # - deny
+
+entities:
+  - nationality
+  - country
+  - service_level
+
+slots:
+  nationality:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: visa_form
+            requested_slot: nationality
+
+  destination_country:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: visa_form
+            requested_slot: destination_country
+  
+  visa_required:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  visa_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  visa_status:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  stay_duration_days:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  cost_usd:
+    type: float
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  assistance_requested:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  service_level:
+    type: categorical
+    values:
+      - document_review
+      - express_service
+      - full_service
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+      
+  ticket_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+forms:
+  visa_form:
+    required_slots:
+      - nationality
+      - destination_country
+      - destination_city
+  
+  visa_customer_details_form:
+    required_slots:
+      - customer_name
+      - customer_email
+      - customer_phone
+
+responses:
+
+  utter_ask_nationality:
+    - text: "Sure, I can check visa requirements. What is your nationality?"
+
+  utter_ask_destination_country:
+    - text: "Which country are you planning to travel to?"
+
+  utter_visa_embassy_recommendation:
+    - text: >
+        Visa information is not available for this combination.
+        Please contact the official embassy or consulate for accurate guidance.
+
+  utter_ask_visa_assistance:
+    - text: "I can help you with the visa process. Please choose one of these services:"
+      buttons:
+        - title: "📄 Document Review - $15"
+          payload: "DOCUMENT"
+        - title: "⚡ Express Service - $25"
+          payload: "EXPRESS"
+        - title: "👤 Full Service - $50"
+          payload: "FULL"
+
+
+
+  utter_visa_assistance_declined:
+    - text: "No problem. If you need help later with visa processing, just ask me again."
+
+  
+
+actions:
+  - action_set_visa_flow
+  - action_check_visa
+  - action_capture_visa_service
+  - action_create_visa_assistance_log
+  - validate_visa_form
+  - validate_visa_customer_details_form

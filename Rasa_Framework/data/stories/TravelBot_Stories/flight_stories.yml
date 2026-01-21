@@ -1,0 +1,40 @@
+# version: "3.1"
+
+# stories:
+
+# # -------------------------------
+# # HAPPY PATH — FULL FLOW
+# # -------------------------------
+# - story: flight search and booking - happy path
+#   steps:
+#     - intent: flight_search
+#     - action: flight_search_form
+#     - active_loop: flight_search_form
+
+#     - active_loop: null
+#     - action: utter_flight_search_summary
+#     # - action: action_search_flights
+
+#     - intent: confirm_booking
+#     - action: traveler_info_form
+#     - active_loop: traveler_info_form
+
+#     - active_loop: null
+#     - action: action_create_flight_booking
+    
+# # -------------------------------
+# # PRICE CHANGE ACCEPTED
+# # -------------------------------
+# - story: user accepts price change
+#   steps:
+#     - intent: affirm
+#     - action: action_create_flight_booking
+
+
+# # -------------------------------
+# # PAYMENT FAILURE → USER RETRIES
+# # -------------------------------
+# - story: retry payment
+#   steps:
+#     - intent: try_another_payment
+#     - action: action_create_flight_booking

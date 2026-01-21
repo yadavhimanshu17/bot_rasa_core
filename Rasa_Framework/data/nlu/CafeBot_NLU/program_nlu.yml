@@ -1,0 +1,144 @@
+version: "3.1"
+
+nlu:
+
+# --------------------------------------------------
+# START PROGRAM INQUIRY FLOW
+# --------------------------------------------------
+- intent: program_inquiry_start
+  examples: |
+    - show programs
+    - show available courses
+    - tell me about programs
+    - program information
+    - I want to know about courses
+    - available programs
+    - course list
+    - show study programs
+    - academic programs
+    - degree programs
+    - I want program details
+    - help with programs
+    - programs please
+    - can you show programs
+
+# --------------------------------------------------
+# SELECT PROGRAM FROM LIST
+# --------------------------------------------------
+- intent: program_select
+  examples: |
+    - I want CS101
+    - select CS101
+    - choose EN201
+    - I choose BU301
+    - select program CS102
+    - program CS101
+    - CS101
+    - EN202
+    - BU301
+    - I want to select CS102
+    - pick EN201
+    - open CS101
+    - choose CS102
+    - select EN202
+    - choose program BU301
+
+# --------------------------------------------------
+# VIEW CURRICULUM
+# --------------------------------------------------
+- intent: program_view_curriculum
+  examples: |
+    - show curriculum
+    - view curriculum
+    - syllabus
+    - show syllabus
+    - course syllabus
+    - show course content
+    - curriculum details
+    - what is in this course
+    - show subjects
+    - view subjects
+    - show study plan
+    - course structure
+
+# --------------------------------------------------
+# CHECK REQUIREMENTS
+# --------------------------------------------------
+- intent: program_check_requirements
+  examples: |
+    - show requirements
+    - eligibility criteria
+    - admission criteria
+    - check eligibility
+    - what are requirements
+    - admission requirements
+    - can I apply
+    - minimum qualification
+    - required qualification
+    - eligibility details
+    - entry requirements
+    - admission rules
+
+# --------------------------------------------------
+# CONTACT DEPARTMENT
+# --------------------------------------------------
+- intent: program_contact_department
+  examples: |
+    - contact department
+    - talk to department
+    - department contact
+    - I want to contact
+    - call department
+    - show contact details
+    - department information
+    - how to contact
+    - contact info
+    - connect with department
+    - speak to department
+
+# --------------------------------------------------
+# CONFIRMATION INTENTS
+# --------------------------------------------------
+- intent: program_affirm
+  examples: |
+    - yes
+    - yeah
+    - ok
+    - sure
+    - yes please
+    - confirm
+    - go ahead
+    - okay
+    - why not
+    - yes contact me
+    - yes I want contact
+    - yes save my details
+
+- intent: program_deny
+  examples: |
+    - no
+    - not now
+    - cancel
+    - no thanks
+    - later
+    - don’t want
+    - skip
+    - not interested
+    - no need
+    - I don’t want to share
+    - don’t contact me
+
+# --------------------------------------------------
+# CANCEL FLOW
+# --------------------------------------------------
+- intent: program_cancel
+  examples: |
+    - cancel inquiry
+    - stop program inquiry
+    - cancel this
+    - exit
+    - stop
+    - quit
+    - end this
+    - cancel program flow
+    - stop this process

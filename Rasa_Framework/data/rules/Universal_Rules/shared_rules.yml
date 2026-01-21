@@ -1,0 +1,26 @@
+version: "3.1"
+
+rules:
+
+# ---------------------------
+# GLOBAL GREETING
+# ---------------------------
+- rule: Respond to greetings
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+# ---------------------------
+# GLOBAL GOODBYE
+# ---------------------------
+- rule: Respond to goodbye
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+
+
+- rule: Hard reset conversation
+  steps:
+  - intent: hard_reset
+  - action: action_hard_reset

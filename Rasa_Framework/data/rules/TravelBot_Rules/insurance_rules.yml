@@ -1,0 +1,119 @@
+version: "3.1"
+
+rules:
+
+############################################################
+# 1️⃣ USER CLICKS YES BUTTON (Insurance Entry Point)
+############################################################
+- rule: Start insurance flow
+  steps:
+    - intent: ask_insurance
+    - action: action_fetch_insurance_plans
+
+
+############################################################
+# 2️⃣ USER SELECTS A PLAN → START AGE FORM
+############################################################
+- rule: Store plan and start age form
+  steps:
+    - intent: choose_insurance_plan
+    - action: action_store_selected_plan
+    - action: insurance_age_form
+    - active_loop: insurance_age_form
+
+
+
+############################################################
+# 3️⃣ AGE RECEIVED → ASK CONDITIONS
+############################################################
+- rule: Age received for insurance
+  condition:
+    - active_loop: insurance_age_form
+  steps:
+    - action: insurance_age_form
+    - active_loop: null
+    - action: utter_ask_pre_existing_conditions
+
+
+
+############################################################
+# 4️⃣ USER HAS NO MEDICAL CONDITIONS → VALIDATE
+############################################################
+- rule: No medical conditions
+  steps:
+    - intent: no_medical_conditions
+    - action: action_validate_medical
+    - action: utter_medical_validation_result
+    - action: utter_ask_waiver_selected
+
+
+############################################################
+# 5️⃣ USER PROVIDES MEDICAL CONDITIONS → VALIDATE
+############################################################
+- rule: User gives medical conditions
+  steps:
+    - intent: provide_conditions
+    - action: action_validate_medical
+    - action: utter_medical_validation_result
+    - action: utter_ask_waiver_selected
+
+
+############################################################
+# 6️⃣ USER ACCEPTS WAIVER
+############################################################
+- rule: Waiver accepted
+  steps:
+    - intent: accept_waiver
+    - action: action_apply_waiver
+    - action: utter_ask_special_selected
+
+
+############################################################
+# 7️⃣ USER REJECTS WAIVER
+############################################################
+- rule: Waiver rejected
+  steps:
+    - intent: reject_waiver
+    - action: action_apply_waiver
+    - action: utter_ask_special_selected
+
+
+############################################################
+# 8️⃣ USER ACCEPTS SPECIAL PLAN
+############################################################
+- rule: Special plan accepted
+  steps:
+    - intent: accept_special_plan
+    - action: action_apply_special
+    - action: action_show_insurance_summary
+
+
+############################################################
+# 9️⃣ USER REJECTS SPECIAL PLAN
+############################################################
+- rule: Special plan rejected
+  steps:
+    - intent: reject_special_plan
+    - action: action_apply_special
+    - action: action_show_insurance_summary
+
+
+############################################################
+# 🔟 USER CONFIRMS PURCHASE
+############################################################
+- rule: Final insurance purchase
+  steps:
+    - intent: confirm_insurance_purchase
+    - action: action_finalize_insurance
+    - action: action_show_final_booking_summary
+
+
+############################################################
+# 1️⃣1️⃣ USER DECLINES INSURANCE
+############################################################
+- rule: User declines insurance
+  steps:
+    - intent: decline_insurance
+    - action: action_handle_insurance_decline
+
+

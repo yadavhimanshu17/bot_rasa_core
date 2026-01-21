@@ -1,5 +1,0 @@
-rasa==3.6.21
-rasa-sdk==3.6.2
-psycopg2-binary
-httpx
-python-dotenv

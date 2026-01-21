@@ -1,0 +1,140 @@
+version: "3.1"
+
+# --------------------------------------------------
+# INTENTS
+# --------------------------------------------------
+intents:
+  - program_inquiry_start
+  - program_select
+  - program_view_curriculum
+  - program_check_requirements
+  - program_contact_department
+  - program_affirm
+  - program_deny
+  - program_cancel
+
+
+# --------------------------------------------------
+# SLOTS
+# --------------------------------------------------
+slots:
+
+  
+  prg_id:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  action_type:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  program_list:
+    type: list
+    influence_conversation: false
+    mappings:
+      - type: custom
+  
+  selected_program_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  program_category:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+
+
+  student_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: student_details_form
+            requested_slot: student_name
+
+  student_email:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: student_details_form
+            requested_slot: student_email
+
+  student_phone:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: student_details_form
+            requested_slot: student_phone
+
+
+# --------------------------------------------------
+# FORMS
+# --------------------------------------------------
+forms:
+
+  student_details_form:
+    required_slots:
+      - student_name
+      - student_email
+      - student_phone
+
+
+# --------------------------------------------------
+# ACTIONS
+# --------------------------------------------------
+actions:
+  - action_set_program_flow
+  - action_show_programs
+  - action_handle_program_action
+  - action_show_program_details
+  - action_finalize_program_inquiry
+  - action_cancel_program_inquiry
+  - validate_student_details_form
+
+
+# --------------------------------------------------
+# RESPONSES
+# --------------------------------------------------
+responses:
+
+  utter_program_welcome:
+    - text: "Sure! I can help you with information about our programs."
+
+  utter_ask_student_name:
+    - text: "Please enter your full name."
+
+  utter_ask_student_email:
+    - text: "Please provide your email address."
+
+  utter_ask_student_phone:
+    - text: "Please provide your phone number."
+
+  utter_program_thank_you:
+    - text: "Thank you! Our team will contact you soon regarding your inquiry."
+
+  utter_program_cancelled:
+    - text: "❌ Program inquiry process has been cancelled."
+
+  utter_invalid_program:
+    - text: "Please select a valid program from the list."
+
+  utter_no_information:
+    - text: "Sorry, information not found for your selection."
+
+  utter_ask_next_action:
+    - text: "What would you like to do next?"
+
+
