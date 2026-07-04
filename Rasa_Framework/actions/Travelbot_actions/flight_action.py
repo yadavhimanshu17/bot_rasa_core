@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+
 import sys
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parents[3]
@@ -19,7 +20,7 @@ from rasa_sdk.events import SlotSet
 # 🧠 Supabase via utility
 from actions.utils.supabase_service import fetch_sheet_rows
 
-BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
+BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8001")
 
 
 # Helper for Calculation Class price
@@ -49,15 +50,20 @@ class ActionSetFlightFlow(Action):
 
         channel = metadata.get("client_channel")
         client_id = metadata.get("client_id")
+        tenant_id = metadata.get("tenant_id")
+
+        print("DEBUG CLIENT_ID =", client_id)
+        print("DEBUG TENANT_ID =", tenant_id)
+        print("DEBUG CHANNEL =", channel)
 
         return [
             SlotSet("active_flow", "flight"),
             SlotSet("generic_id", "GEN_FLIGHT"),
-            SlotSet("channel", channel),
             SlotSet("client_id", client_id),
+            SlotSet("tenant_id", tenant_id),
+            SlotSet("channel", channel),
             SlotSet("flight_page", 1),
         ]
-
 
 
 
@@ -153,31 +159,19 @@ class ActionShowMoreFlights(Action):
 
             message.append(
             f"""
-            ✈️ **Option — {f.get('airline')}**
+            ✈️ {f.get('airline')}
+
             {f.get('origin')} → {f.get('destination')}
 
-            Flight Number: {f.get('flight_number')}
+            Flight: {f.get('flight_number')}
+
             Departure: {str(f.get('departure_time','')).split('T')[0]}
-            Arrival: {str(f.get('arrival_time','')).split('T')[0]}
-            Return: {str(f.get('return_date','')).split('T')[0]}
 
-            ────────────────────────
-            💰 Price Breakdown
-
-            Base Fare: ₹{base}
-            Partner Discount: ₹{discount}
-            Final Fare per Passenger: ₹{final}
-
-            👥 Passengers: {passengers}
-            💺 Class: {travel_class}
-
-            🧾 Total Fare: ₹{total}
-            ────────────────────────
+            Price: ₹{final}
             """
             )
-
             buttons.append({
-                "title": f"Book {f.get('airline')} Flight",
+                "title": f"Book {f.get('flight_number')}",
                 "payload": f"FLIGHT {r['id']}"
             })
 
@@ -210,17 +204,23 @@ class ActionSearchFlights(Action):
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain):
 
-        client_id = tracker.get_slot("client_id")
+        tenant_id = tracker.get_slot("tenant_id")
         generic_id = tracker.get_slot("generic_id")
+
+        print("FLIGHT TENANT_ID =", tenant_id)
+        print("FLIGHT GENERIC_ID =", generic_id)
 
         source = (tracker.get_slot("source_city") or "").upper()
         destination = (tracker.get_slot("destination_city") or "").upper()
         passengers = int(tracker.get_slot("numeric_value") or 1)
 
         rows = fetch_sheet_rows(
-            client_id=client_id,
+            tenant_id=tenant_id,
             generic_id=generic_id,
-            filters={"origin": source, "destination": destination}
+            filters={
+                "origin": source,
+                "destination": destination
+            }
         )
 
         if not rows:
@@ -245,32 +245,20 @@ class ActionSearchFlights(Action):
 
             message.append(
             f"""
-            ✈️ **{f.get('airline')}**
+            ✈️ {f.get('airline')}
+
             {f.get('origin')} → {f.get('destination')}
 
-            Flight Number: {f.get('flight_number')}
+            Flight: {f.get('flight_number')}
+
             Departure: {str(f.get('departure_time','')).split('T')[0]}
-            Arrival: {str(f.get('arrival_time','')).split('T')[0]}
-            Return: {str(f.get('return_date','')).split('T')[0]}
 
-            ────────────────────────
-            💰 Price Breakdown
-
-            Base Fare: ₹{base}
-            Partner Discount: ₹{discount}
-            Final Fare per Passenger: ₹{final}
-
-            👥 Passengers: {passengers}
-            💺 Class: {travel_class}
-
-            🧾 Total Fare: ₹{total}
-            ────────────────────────
+            Price: ₹{final}
             """
             )
 
-
             buttons.append({
-                "title": f"Book {f.get('airline')}",
+                "title": f"Book {f.get('flight_number')}",
                 "payload": f"FLIGHT {r['id']}"
             })
 
@@ -332,69 +320,81 @@ class ActionCreateFlightBooking(Action):
         payload = {
             "booking_id": booking_id,
 
-            "journey": {
-                "from": selected_flight.get("origin"),
-                "to": selected_flight.get("destination"),
-                "departure": selected_flight.get("departure_time"),
-                "arrival": selected_flight.get("arrival_time"),
-                "return_date": selected_flight.get("return_date"),
-                "duration": selected_flight.get("duration"),
-                "passengers": passengers,
-                "class": tracker.get_slot("travel_class"),
-            },
+            "customer_name": tracker.get_slot("customer_name"),
+            "customer_email": tracker.get_slot("customer_email"),
+            "customer_phone": tracker.get_slot("customer_phone"),
+            "traveler_passport": tracker.get_slot("traveler_passport"),
 
-            "flight": {
-                "airline": selected_flight.get("airline"),
-                "flight_number": selected_flight.get("flight_number"),
-                "seats_available": selected_flight.get("seats_available"),
-                "amenities": selected_flight.get("amenities"),
-            },
+            "origin": selected_flight.get("origin"),
+            "destination": selected_flight.get("destination"),
+            "departure_time": selected_flight.get("departure_time"),
+            "arrival_time": selected_flight.get("arrival_time"),
+            "return_date": (selected_flight.get("return_date") or "").split("T")[0],
+            "duration": selected_flight.get("duration"),
 
-            "passenger": {
-                "name": tracker.get_slot("customer_name"),
-                "passport": tracker.get_slot("traveler_passport"),
-                "email": tracker.get_slot("customer_email"),
-                "phone": tracker.get_slot("customer_phone"),
-            },
+            "airline": selected_flight.get("airline"),
+            "flight_number": selected_flight.get("flight_number"),
+            "travel_class": tracker.get_slot("travel_class"),
+            "passengers": passengers,
 
-            "pricing": {
-                "base_fare": selected_flight.get("base_fare"),
-                "partner_discount": selected_flight.get("partner_discount"),
-                "final_fare": selected_flight.get("final_fare"),
-                "total_paid": final_fare,
-            },
+            "base_fare": selected_flight.get("base_fare"),
+            "partner_discount": selected_flight.get("partner_discount"),
+            "final_fare": selected_flight.get("final_fare"),
+            "total_paid": final_fare,
 
-            "ticket": {
-                "ticket_number": ticket_number,
-                "pnr": pnr,
-                "status": "issued",
-                "payment_status": "paid",
-                "issued_at": issued_at,
-            },
+            "seats_available": selected_flight.get("seats_available"),
+            "amenities": selected_flight.get("amenities"),
 
-            "status": "confirmed",
+            "pnr": pnr,
+            "ticket_number": ticket_number,
+            "booking_status": "confirmed",
+            "payment_status": "paid",
+
             "booked_at": issued_at,
-
-            "meta": {
-                "channel": tracker.get_slot("channel"),
-                "source": "rasa",
-                "flow": "flight",
-            }
+            "channel": tracker.get_slot("channel"),
+            "completed_at": issued_at
         }
 
-
         try:
-            requests.post(
-                f"{BACKEND_BASE_URL}/reports",
-                json={
-                    "client_id": tracker.get_slot("client_id"),
-                    "generic_id": tracker.get_slot("generic_id"),
-                    "report_data": {"fields": payload}
-                },
+            client_id = tracker.get_slot("client_id")
+
+            url = (
+                f"{BACKEND_BASE_URL}/report/submit/"
+                f"{client_id}/f64bf354-361e-4df5-bc40-16c1aa5473d2"
+            )
+
+            print("=" * 80)
+            print("REPORT URL =", url)
+            print("REPORT PAYLOAD =", payload)
+            print("=" * 80)
+
+            resp = requests.post(
+                url,
+                json=payload,
                 timeout=10
             )
-        except Exception:
-            dispatcher.utter_message("❌ Booking failed. Please try again.")
+
+            print("REPORT STATUS =", resp.status_code)
+            print("REPORT RESPONSE =", resp.text)
+
+            resp.raise_for_status()
+
+            data = resp.json()
+        except Exception as e:
+            print("=" * 80)
+            print("REPORT SUBMIT FAILED")
+            print(e)
+            print("=" * 80)
+
+            dispatcher.utter_message(
+                text="❌ Booking failed. Please try again.",
+                buttons=[
+                    {
+                        "title": "🏠 Main Menu",
+                        "payload": "/greet"
+                    }
+                ]
+            )
             return []
 
         confirmation_text = f"""
@@ -407,7 +407,7 @@ class ActionCreateFlightBooking(Action):
         • To: {tracker.get_slot("destination_city")}
         • Departure: {tracker.get_slot("start_date")}
         • Return: {tracker.get_slot("end_date")}
-        • Flight Number: {payload["flight"]["flight_number"]}
+        • Flight Number: {payload["flight_number"]}
         • Class: {tracker.get_slot("travel_class")}
         • Passengers: {passengers}
 
@@ -449,14 +449,14 @@ class ActionCreateFlightBooking(Action):
             SlotSet("booking_id", booking_id),
             SlotSet("pnr", pnr),
             SlotSet("ticket_number", ticket_number),
-            SlotSet("flight_number", payload["flight"]["flight_number"]),
-
+            SlotSet("flight_number", payload["flight_number"]),
             # 🧹 Clear flight workspace
             SlotSet("active_flow", None),
             SlotSet("generic_id", None),
             SlotSet("flight_page", 1),
             SlotSet("channel", None),
-
+            SlotSet("tenant_id", None),
+            SlotSet("client_id", None),
 
             SlotSet("source_city", None),
             SlotSet("destination_city", None),

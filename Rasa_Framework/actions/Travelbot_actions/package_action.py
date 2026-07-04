@@ -18,7 +18,7 @@ from rasa_sdk.events import SlotSet, AllSlotsReset
 
 from actions.utils.supabase_service import fetch_sheet_rows
 
-BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
+BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8001")
 
 
 # -----------------------------------------------------
@@ -108,12 +108,22 @@ class ActionSetPackageFlow(Action):
 
         channel = metadata.get("client_channel")
         client_id = metadata.get("client_id")
+        tenant_id = metadata.get("tenant_id")
+        
+        print("=" * 80)
+        print("PACKAGE FLOW START")
+        print("METADATA =", metadata)
+        print("CLIENT_ID =", client_id)
+        print("TENANT_ID =", tenant_id)
+        print("CHANNEL =", channel)
+        print("=" * 80)
         
 
         return [
             SlotSet("active_flow", "package"),
             SlotSet("generic_id", "GEN_PACKAGE"),
             SlotSet("client_id", client_id),
+            SlotSet("tenant_id",tenant_id),
             SlotSet("channel", channel),
             
         ]
@@ -130,11 +140,16 @@ class ActionPackageSearch(Action):
     def run(self, dispatcher, tracker, domain):
 
         destination_city = tracker.get_slot("destination_city")
+        print("="*80)
+        print("DESTINATION SLOT =", destination_city)
+        print("="*80)
 
         rows = fetch_sheet_rows(
-            client_id=tracker.get_slot("client_id"),
+            tenant_id=tracker.get_slot("tenant_id"),
             generic_id=tracker.get_slot("generic_id"),
-            filters={"destination": destination_city},
+            filters={
+                "destination": destination_city
+            }
         )
 
         if not rows:
@@ -232,9 +247,11 @@ class ActionPackageShowDetails(Action):
 
 
         rows = fetch_sheet_rows(
-            client_id=tracker.get_slot("client_id"),
+            tenant_id=tracker.get_slot("tenant_id"),
             generic_id=tracker.get_slot("generic_id"),
-            filters={"package_id": pkg_id},
+            filters={
+                "package_id": pkg_id
+            }
         )
 
         if not rows:
@@ -340,25 +357,35 @@ class ActionPackageBook(Action):
             "customer_phone": customer_phone,
             "booked_at": datetime.datetime.utcnow().isoformat(),
             "status": "confirmed",
-            "meta": {
-                "channel": tracker.get_slot("channel"),
-                "source": "rasa",
-                "flow": "package",
-            }
         }
 
-        final_payload = {"fields": payload}
-
+        final_payload = payload
+        
         try:
-            requests.post(
-                f"{BACKEND_BASE_URL}/reports",
-                json={
-                    "client_id": tracker.get_slot("client_id"),
-                    "generic_id": tracker.get_slot("generic_id"),
-                    "report_data": final_payload,
-                },
-                timeout=10,
+            client_id = tracker.get_slot("client_id")
+
+            url = (
+                f"{BACKEND_BASE_URL}/report/submit/"
+                f"{client_id}/f69300bb-729b-4fee-912a-18a24d04de87"
             )
+
+            print("=" * 80)
+            print("REPORT URL =", url)
+            print("REPORT PAYLOAD =", final_payload)
+            print("=" * 80)
+
+            resp = requests.post(
+                url,
+                json=final_payload,
+                timeout=10
+            )
+
+            print("REPORT STATUS =", resp.status_code)
+            print("REPORT RESPONSE =", resp.text)
+
+            resp.raise_for_status()
+
+            data = resp.json()
         except Exception:
             dispatcher.utter_message("❌ Package booking failed. Please try again.")
             return []
@@ -430,11 +457,12 @@ class ActionPackageAlternatives(Action):
         current_pkg_id = tracker.get_slot("package_id")
 
         rows = fetch_sheet_rows(
-            client_id=tracker.get_slot("client_id"),
+            tenant_id=tracker.get_slot("tenant_id"),
             generic_id=tracker.get_slot("generic_id"),
-            filters={"is_active": True}
+            filters={
+                "is_active": True
+            }
         )
-
         packages = [
             r["data_json"] for r in rows
             if r["data_json"]["package_id"] != current_pkg_id

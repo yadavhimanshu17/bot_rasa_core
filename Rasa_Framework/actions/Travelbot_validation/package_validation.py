@@ -53,11 +53,12 @@ class ValidatePackageDestinationForm(FormValidationAction):
 
         try:
             rows = fetch_sheet_rows(
-                client_id=tracker.get_slot("client_id"),
+                tenant_id=tracker.get_slot("tenant_id"),
                 generic_id=tracker.get_slot("generic_id"),
-                filters={"destination": formatted_city},
+                filters={
+                    "destination": formatted_city
+                }
             )
-
             if not rows:
                 dispatcher.utter_message(
                     text=f"😕 Sorry, we currently don’t have any packages available for {formatted_city}.\n\nPlease try another destination."

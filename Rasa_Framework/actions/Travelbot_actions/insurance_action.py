@@ -9,7 +9,7 @@ import datetime
 
 from actions.utils.supabase_service import fetch_sheet_rows
 
-BACKEND_BASE_URL = "http://localhost:8000"
+BACKEND_BASE_URL = "http://localhost:8001"
 
 
 # =========================================================
@@ -23,13 +23,13 @@ class ActionFetchInsurancePlans(Action):
     def run(self, dispatcher, tracker, domain):
         plan_type = tracker.get_slot("linked_booking_type") or "hotel"
 
-        client_id = tracker.get_slot("client_id")
+        tenant_id = tracker.get_slot("tenant_id")
         generic_id = tracker.get_slot("generic_id")
         channel = tracker.latest_message.get("metadata", {}).get("client_channel")
 
 
         rows = fetch_sheet_rows(
-            client_id=client_id,
+            tenant_id=tenant_id,
             generic_id=generic_id,
             filters={"plan_type": plan_type.lower()},
         )
@@ -60,14 +60,13 @@ class ActionStoreSelectedPlan(Action):
         return "action_store_selected_plan"
 
     def run(self, dispatcher, tracker, domain):
-        text = (tracker.latest_message.get("text") or "").strip()
+        text = (tracker.latest_message.get("text") or "").strip().upper()
 
-        if text.startswith("PLAN"):
-            plan_id = text.replace("PLAN", "").strip()
+        if text.startswith("PLAN "):
+            plan_id = text.replace("PLAN ", "", 1).strip()
             return [SlotSet("plan_id", plan_id)]
 
         return []
-
 
 
 # =========================================================
@@ -272,26 +271,35 @@ class ActionFinalizeInsurance(Action):
             "linked_booking_type": tracker.get_slot("linked_booking_type"),
             "linked_booking_id": tracker.get_slot("linked_booking_id"),
             "timestamp": datetime.datetime.utcnow().isoformat(),
-            "meta": {
-                "channel": tracker.get_slot("channel"),
-                "source": "rasa",
-                "flow": "insurance"
-            }
         }
 
-        final_payload = {"fields": payload}
+        final_payload = payload
 
         try:
-            resp = requests.post(
-                f"{BACKEND_BASE_URL}/reports",
-                json={
-                    "client_id": tracker.get_slot("client_id"),
-                    "generic_id": tracker.get_slot("generic_id"),
-                    "report_data": final_payload
-                },
-                timeout=10,
+            client_id = tracker.get_slot("client_id")
+
+            url = (
+                f"{BACKEND_BASE_URL}/report/submit/"
+                f"{client_id}/b821c1dd-5522-491e-8329-f7db885c31cb"
             )
+
+            print("=" * 80)
+            print("REPORT URL =", url)
+            print("REPORT PAYLOAD =", final_payload)
+            print("=" * 80)
+
+            resp = requests.post(
+                url,
+                json=final_payload,
+                timeout=10
+            )
+
+            print("REPORT STATUS =", resp.status_code)
+            print("REPORT RESPONSE =", resp.text)
+
             resp.raise_for_status()
+
+            data = resp.json()
         except Exception:
             dispatcher.utter_message("❌ Unable to finalize insurance right now.")
             return []
@@ -373,6 +381,7 @@ class ActionShowFinalBookingSummary(Action):
             SlotSet("linked_booking_type", None),
             SlotSet("linked_booking_id", None),
             SlotSet("generic_id", None),
+            SlotSet("tenant_id", None),
         ]
 
 
@@ -441,4 +450,5 @@ class ActionHandleInsuranceDecline(Action):
             SlotSet("linked_booking_type", None),
             SlotSet("linked_booking_id", None),
             SlotSet("generic_id", None),
+            SlotSet("tenant_id", None),
         ]

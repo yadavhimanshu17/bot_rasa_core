@@ -260,6 +260,12 @@ slots:
     influence_conversation: false
     mappings:
       - type: custom
+  
+  tenant_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
 
   generic_id:
     type: text

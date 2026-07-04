@@ -22,6 +22,8 @@ nlu:
   examples: |
     - PLAN INS_PKG_001
     - PLAN INS_PKG_002
+    - PLAN INS_HTL_001
+    - PLAN INS_HTL_002
     - INSURANCE Basic
     - INSURANCE Premium
     - I want Basic insurance

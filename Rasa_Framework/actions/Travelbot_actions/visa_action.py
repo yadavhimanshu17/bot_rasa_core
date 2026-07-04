@@ -16,7 +16,7 @@ import requests
 
 from actions.utils.supabase_service import fetch_sheet_rows
 
-BACKEND_BASE_URL = "http://localhost:8000"
+BACKEND_BASE_URL = "http://localhost:8001"
 
 
 # =====================================================
@@ -30,12 +30,18 @@ class ActionSetVisaFlow(Action):
         metadata = tracker.latest_message.get("metadata", {})
 
         channel = metadata.get("client_channel")
+        tenant_id = metadata.get("tenant_id")
         client_id = metadata.get("client_id")
+
+        print("DEBUG CLIENT_ID =", client_id)
+        print("DEBUG TENANT_ID =", tenant_id)
+        print("DEBUG CHANNEL =", channel)
         
         return [
             SlotSet("active_flow", "visa"),
             SlotSet("generic_id", "GEN_VISA"),
             SlotSet("client_id", client_id),
+            SlotSet("tenant_id", tenant_id),
             SlotSet("channel", channel),
         ]
 
@@ -48,9 +54,14 @@ class ActionCheckVisa(Action):
         return "action_check_visa"
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain):
+        # print("CHECK VISA CLIENT_ID =", tracker.get_slot("client_id"))
+        print("CHECK VISA TENANT_ID =", tracker.get_slot("tenant_id"))
+        print("CHECK VISA COUNTRY =", tracker.get_slot("destination_country"))
+        print("CHECK VISA CITY =", tracker.get_slot("destination_city"))
 
         rows = fetch_sheet_rows(
-            client_id=tracker.get_slot("client_id"),
+            # client_id=tracker.get_slot("client_id"),
+            tenant_id=tracker.get_slot("tenant_id"),
             generic_id=tracker.get_slot("generic_id"),
             filters={
                 "nationality": tracker.get_slot("nationality"),
@@ -158,41 +169,45 @@ class ActionCreateVisaAssistanceLog(Action):
             return []
 
         payload = {
-            "ticket_id": str(uuid.uuid4()),
             "nationality": tracker.get_slot("nationality"),
             "destination_country": tracker.get_slot("destination_country"),
             "destination_city": tracker.get_slot("destination_city"),
-            "visa_required": tracker.get_slot("visa_required"),
             "visa_type": tracker.get_slot("visa_type"),
             "visa_status": tracker.get_slot("visa_status"),
-            "cost_usd": tracker.get_slot("cost_usd"),
-            "stay_duration_days": tracker.get_slot("stay_duration_days"),
-            "assistance_requested": "yes",
-            "service_level": service_level,
+
             "customer_name": tracker.get_slot("customer_name"),
             "customer_email": tracker.get_slot("customer_email"),
             "customer_phone": tracker.get_slot("customer_phone"),
-            "status": "created",
-            "created_at": datetime.datetime.utcnow().isoformat(),
-            "meta": {
-                "channel": tracker.get_slot("channel"),
-                "source": "rasa",
-                "flow": "visa"
-            }
+
+            "service_level": service_level,
+
+            "completed_at": datetime.datetime.utcnow().isoformat()
         }
 
-        final_payload = {"fields": payload}
+        final_payload = payload
 
         try:
-            resp = requests.post(
-                f"{BACKEND_BASE_URL}/reports",
-                json={
-                    "client_id": tracker.get_slot("client_id"),
-                    "generic_id": tracker.get_slot("generic_id"),
-                    "report_data": final_payload
-                },
-                timeout=10,
+            client_id = tracker.get_slot("client_id")
+            
+            url = (
+                f"{BACKEND_BASE_URL}/report/submit/"
+                f"{client_id}/aab6cf7c-effe-4057-9b18-dd51784cec41"
             )
+
+            print("=" * 80)
+            print("REPORT URL =", url)
+            print("REPORT PAYLOAD =", final_payload)
+            print("=" * 80)
+
+            resp = requests.post(
+                url,
+                json=final_payload,
+                timeout=10
+            )
+
+            print("REPORT STATUS =", resp.status_code)
+            print("REPORT RESPONSE =", resp.text)
+
             resp.raise_for_status()
             data = resp.json()
         except Exception:

@@ -28,7 +28,7 @@ from rasa_sdk.events import (
 # 🧠 SAME SUPABASE UTILITY PATTERN AS FLIGHT
 from actions.utils.supabase_service import fetch_sheet_rows
 
-BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
+BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8001")
 
 
 # ---------------------------------------------------------
@@ -42,12 +42,18 @@ class ActionSetHotelFlow(Action):
         metadata = tracker.latest_message.get("metadata", {})
 
         channel = metadata.get("client_channel")
+        tenant_id = metadata.get("tenant_id")
         client_id = metadata.get("client_id")
+        
+        print("DEBUG CLIENT_ID =", client_id)
+        print("DEBUG TENANT_ID =", tenant_id)
+        print("DEBUG CHANNEL =", channel)
         
         return [
             SlotSet("active_flow", "hotel"),
             SlotSet("generic_id", "GEN_HOTEL"),
             SlotSet("client_id", client_id),
+            SlotSet("tenant_id", tenant_id),
             SlotSet("channel", channel),
         ]
 
@@ -61,7 +67,7 @@ class ActionSearchHotels(Action):
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain) -> List[EventType]:
 
-        client_id = tracker.get_slot("client_id")
+        tenant_id = tracker.get_slot("tenant_id")
         generic_id = tracker.get_slot("generic_id")
 
         destination_city = (tracker.get_slot("destination_city") or "").upper()
@@ -75,7 +81,7 @@ class ActionSearchHotels(Action):
             guests = 1
 
         rows = fetch_sheet_rows(
-            client_id=client_id,
+            tenant_id=tenant_id,
             generic_id=generic_id,
             filters={"city": destination_city}
         )
@@ -412,26 +418,35 @@ class ActionConfirmHotelBooking(Action):
             "customer_phone": tracker.get_slot("customer_phone") or "NA",
             "booked_at": datetime.utcnow().isoformat(),
             "status": "confirmed",
-            "meta": {
-                "channel": tracker.get_slot("channel"),
-                "source": "rasa",
-                "flow": "hotel"
-            }
         }
 
-        final_payload = {"fields": payload}
-
+        final_payload = payload
+        
         try:
-            resp = requests.post(
-                f"{BACKEND_BASE_URL}/reports",
-                json={
-                    "client_id": tracker.get_slot("client_id"),
-                    "generic_id": tracker.get_slot("generic_id"),
-                    "report_data": final_payload
-                },
-                timeout=10,
+            client_id = tracker.get_slot("client_id")
+
+            url = (
+                f"{BACKEND_BASE_URL}/report/submit/"
+                f"{client_id}/10d3fe14-e9a9-4eab-98d3-2a0bcd92c1f4"
             )
+
+            print("=" * 80)
+            print("REPORT URL =", url)
+            print("REPORT PAYLOAD =", final_payload)
+            print("=" * 80)
+
+            resp = requests.post(
+                url,
+                json=final_payload,
+                timeout=10
+            )
+
+            print("REPORT STATUS =", resp.status_code)
+            print("REPORT RESPONSE =", resp.text)
+
             resp.raise_for_status()
+
+            data = resp.json()
         except Exception:
             dispatcher.utter_message("❌ Booking failed. Please try again.")
             return []
@@ -469,7 +484,7 @@ class ActionConfirmHotelBooking(Action):
             SlotSet("linked_booking_id", booking_id),
             SlotSet("linked_booking_type", "hotel"),
             SlotSet("hotel_booking_data", payload),
-
+             SlotSet("tenant_id", tracker.get_slot("tenant_id")),
             SlotSet("generic_id", "GEN_INSURANCE"),
             SlotSet("active_flow", "insurance"),
         ]
@@ -509,6 +524,7 @@ class ActionCancelHotelBooking(Action):
             SlotSet("linked_booking_type", None),
             SlotSet("hotel_booking_data", None),
             SlotSet("generic_id", None),
+            SlotSet("tenant_id", None),
             
         ]
 
